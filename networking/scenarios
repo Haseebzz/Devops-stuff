@@ -1,0 +1,141 @@
+. Users experience intermittent application connectivity. How would you troubleshoot?
+I would determine whether the issue affects all users or specific users. Then I would investigate packet loss, network latency, server resource utilization, and load balancer health. I would also correlate application logs with the timestamps of the failures.
+- ping -c 100 hostname — Check packet loss.
+- mtr hostname — Investigate network latency and routing.
+- top — Check resource utilization.
+- Check load balancer target health and application logs.
+
+2. An application returns 504 Gateway Timeout. What would you investigate?
+A 504 means the gateway or reverse proxy did not receive a timely response from the upstream application. I would investigate backend performance, resource utilization, slow database queries, and downstream connectivity.
+- curl -v http://localhost:5000 — Test the backend directly.
+- top — Check resource utilization.
+- journalctl -u myapp — Check application logs.
+- tail -f /var/log/nginx/error.log — Investigate upstream errors.
+- Check database performance and proxy timeout configuration.
+
+3. Two EC2 instances in the same VPC cannot communicate. How would you troubleshoot?
+I would verify that both instances are using the correct private IP addresses, then investigate security groups, NACLs, route tables, and host-level firewalls.
+- ping private-ip — Test ICMP reachability.
+- nc -zv private-ip 8080 — Test TCP connectivity.
+- ss -tlnp — Verify the destination service is listening.
+- Check security group inbound and outbound rules.
+- Check NACL inbound and outbound rules.
+- Verify VPC routing and host firewalls.
+
+4. A backend application cannot connect to its MySQL database on port 3306. What would you check?
+I would verify that the database is running, listening on port 3306, and reachable from the application server. If connectivity works, I would investigate authentication, connection limits, and application configuration.
+- dig db-hostname — Verify DNS resolution.
+- nc -zv db-hostname 3306 — Test connectivity.
+- systemctl status mysql — Check database service status for self-managed MySQL.
+- ss -tlnp | grep 3306 — Verify listening port.
+- Check security groups, database credentials, and connection limits.
+
+5. An application works over HTTP but not HTTPS. What could be wrong?
+Since HTTP is working, I would focus on HTTPS port accessibility, TLS certificates, and web server SSL configuration.
+- nc -zv hostname 443 — Check port 443.
+- curl -v https://hostname — Identify TLS errors.
+- openssl s_client -connect hostname:443 -servername hostname — Inspect TLS connection and certificate.
+- ss -tlnp | grep :443 — Verify HTTPS listener.
+- Check certificate expiration, security groups, and NGINX SSL configuration.
+
+6. A load balancer reports all EC2 targets as unhealthy, but the instances are running. How would you investigate?
+A running EC2 instance does not necessarily mean its application is healthy. I would verify that the application is running and responding correctly to the load balancer's health checks.
+- Check the target health failure reason.
+- Verify health check port, protocol, path, and expected HTTP status code.
+- curl -v http://localhost:8080/health — Test the health endpoint.
+- ss -tlnp — Verify listening ports.
+- Verify that EC2 security groups allow traffic from the load balancer.
+- Check application logs.
+
+7. An application becomes slow immediately after a new deployment. How would you isolate the issue?
+Since the issue started after a deployment, I would investigate the recent changes first. I would compare application performance before and after the deployment, examine logs, and identify potential configuration or code issues.
+- Review deployment changes and pipeline logs.
+- top — Check CPU and memory utilization.
+- journalctl -u myapp — Check application errors.
+- Compare latency, error rates, and database performance.
+- Roll back to the previous stable version if necessary and safe.
+
+8. A server can access external IP addresses but cannot resolve domain names. How would you fix it?
+Since IP connectivity is working, I would primarily suspect a DNS resolution issue. I would investigate the configured DNS resolver, DNS service, and connectivity to the DNS server.
+- dig google.com — Test DNS resolution.
+- dig @8.8.8.8 google.com — Test an alternative DNS resolver, if permitted.
+- cat /etc/resolv.conf — Check DNS configuration.
+- resolvectl status — Check resolver settings.
+- Verify firewall rules allow DNS traffic on UDP/TCP port 53.
+
+
+
+
+
+Requests shop.example.com
+
+**1. DNS resolution**
+
+What IP address does the domain resolve to?
+
+dig · nslookup
+
+**2. Network reachability and routing**
+
+Can traffic reach the destination?
+
+ping · traceroute · ip route · mtr
+
+**3. Firewall and TCP connectivity**
+
+Is traffic allowed on the required port?
+
+nc · telnet · iptables · Security Groups 
+ss -tlnp
+
+**4. Load balancer / Web server**
+
+Is the request received and forwarded correctly?
+
+curl · ss · Nginx logs · Target health 
+
+200- ok 
+403- denied 
+404- not foudn 
+500 internal server rrror 
+502 bad gateway could not communicate to  backend d
+503- service unavaliable no hjealthy backend 
+504- bakcend take too long to respond
+
+**5. Backend application**
+
+Can the application process the request?
+
+systemctl · journalctl · Application logs
+ss - tlnp
+
+**6. Database / Downstream dependencies**
+
+Can the application retrieve data and complete its work?
+
+nc · SQL · Dependency logs · Metrics
+
+
+
+servers are down customers cannot access application  load balancer refuse connection what would you check
+"I would first determine the scope of the outage and reproduce the issue using curl. Next, I would verify that the load balancer is available, listening on the correct port, and has the appropriate security group and network configurations.
+
+I would then check the health of the backend EC2 instances, verify that the application services are running and listening on the expected ports, and investigate application logs and system resource utilization.
+
+I would also check for recent deployments or configuration changes that could have caused the outage. Once the root cause is identified, I would restore the affected services and validate application accessibility."
+
+verify connectivity to laod balancer 
+check target group health 
+investiatge backend servers - sudo systemctl status nginx myaop sudo ss -tlnp curl jounralctl 
+check systrem resource- top free-h  df -h uptime
+
+"I would also investigate potential misconfigurations, such as incorrect listener rules, target group ports, security groups, or health check settings. I would review any recent infrastructure or deployment changes to determine whether they introduced the issue."
+
+
+
+
+
+
+
+
+
