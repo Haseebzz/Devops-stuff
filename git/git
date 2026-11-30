@@ -1,1 +1,237 @@
+What is git  
+-distributed version control system to keep track changes in file and coordintate work among multiple contributor. helps us manafe source code, track project history, collabaration, and enable branching and merging workflows 
 
+
+Git vs Github 
+git is the version control system itself, while github is a cloud hosting platform for git repositories. Github provides additional features such as collaboration tools, issue tracking, pull request, and integration with other services 
+
+creating a git repo 
+run git init, initialzies a new git repo in the curent directory creating a .git folder to store version control metadata 
+
+ git commit vs git push 
+ a git commit recoreds changes to the repo files creating a new snapshot or vresion of the project 
+ git pushg sends commited changes from a local repo to a remote repo enabling collabaration and sharing of code with others 
+git branch- lightweight movable pointer to a commit in the repo version history. isolate work on new features, bug fixes, or experiments without affecting the main codebase. They enablre parallel development and faciliate collaboration among teram members. independent line of development
+
+creating and switching branches 
+git branch <branch>  
+git checkout <branch> 
+
+ git merge 
+ combines chanfges from one branch into another branch. integrates the changes made in the source branch into the trage tbranch by creating a new merge commit that incorporates both sets of changes 
+
+
+Git pull request- is a mechanism for propsing changes and initiating code review in a collaborative workflow. allwos contriburtes to request their changes to be reviewe dand eventualy merged into the targetr branch by project maintainers 
+
+git tags are referneces to specific poitns in a repo version used to mark milestones such as realeases or verxision numbers. provide a way to label and referecne specific commits and easier identification
+
+reverting a commit in git use  git revert <commit_id> this creates a jenw commit that undoes the changes introduced byu thge spe cific commit reverting the repo to previous state
+
+git remote is a reference to a remote repo hosted on github, they are copies of a proje cts repo stored on re ote server allwoing collaberation between multiple contributers  
+
+Merge conflicts 
+occur when git cannot automitalicly merge changews from differnet branches. to resolve conflicts manually edit the conflicting files to resolve conflicts, mark them as resolved using git add. and commit the changes. use git merge --fcontinue 
+
+git rebase- a command use to reapply comits on top of a nother base commit used to integrate changes from one branch to another while maintaiing a lienar commit history. should be userd to keep commit history clean and avoid unnecesary merge ocmmits in feature branches  
+
+difference between git fork and git clone 
+git fork- creates a copy of a repository on your github account, letting you propose changes without write acces to the original repo. useful for open source and team projects. forking the repo makes changes and creating pull requests.
+git clone- creates a local copy of any git repository on your machine for development 
+
+difference between git fetch and git pull 
+git fetch-retrieves the latest changes from the remote repository without merging them into your current branch  
+using git fetch origin to see what others have pushed, preping for a manual merge/rebase
+git pull-does the same as fetch but also automatically merges the changes into your current branch. can cause unitented changes if not ready. run only if you make sure you have the right commits so that a cicd can check it 
+
+do you use git fetch or git pull?
+I mostly use `git pull` because it streamlines my workflow by fetching and merging remote changes in one step. cicd pipelines are run so we are confident and  It’s convenient for staying up to date quickly, especially when collaborating in fast-moving branches.  I use git pull origin main because when working alone or small team where merge conflicts are rare. contributing to feature branch that others arent modifying and want to frequently pull latest changes to test or deploy updates. I would still stay cauthious by commiting before pulkling to avoid conflicts and if i suspect major upstream change il use git fetch or if theres a featuer your not sure of that can potentially go into production  
+
+git merge vs git rebase 
+- `git merge` integrates changes by creating a new merge commit, preserving the history of both branches.
+- `git rebase` moves your branch on top of another, rewriting commit history to create a linear sequence.
+using git merge we do
+git checkout feature
+git merge main use when collaboring on shared branches, want to preserve commit context and history safety is a concern. cna get messy with large commits and harder to trace
+using git rebase git checkout feature
+git rebase main 
+use when working alone a pr merge, want clean linear history, cleaning up before pushing not ideal for shared branches and risky if already pushed and others have based work on it 
+
+
+What is your git branching strategies?
+In my company, we followed a well-structured Git branching model similar to the Kubernetes project's workflow. Our strategy centered around four key branches:
+
+- `main` – the default and stable development branch
+- `feature/*` – for all new features and enhancements
+- `release/*` – for preparing and testing production releases
+- `hotfix/*` – for urgent bug fixes or patches to production
+
+This helped us maintain stability while enabling parallel development and quick recovery from issues. 
+Main branch represents the latest development state and all feature branches are branched off from here. protected with branch rules and madatory code reviews 
+Feature branches is used for individual features so developers can work independently adn raise pr when done created form main. Release only allows bug fixes and performance reviews, ci pipeline run tests and valdiateions and used for staging deployments and qa approvals 
+hotfix use when we need to fix critical bugs on production wiuthout waiting for next release. after fixing and testing changes are merged back to both main and release branch
+- Supports **parallel development** and **safe releases**
+- Keeps `main` clean and always deployable
+- Makes it easy to trace features and bug fixes
+- Aligns well with CI/CD automation and changelog generation
+
+Explain 3 challenges with Git
+1. **Merge Conflicts During Pulls**  
+    I used to rely heavily on `git pull` without checking what changes others had pushed. This led to merge conflicts, especially in fast-moving branches. Eventually, I switched to using `git fetch` followed by a manual `merge` or `rebase`, which gave me more control over how I integrated changes.
+    
+2. **Messy Commit History with Frequent Merges**  
+    Early in my career, I used `git merge` frequently while working on long-lived feature branches. It cluttered the history with multiple merge commits, making it difficult to follow the actual changes. I learned to use `git rebase` (before pushing) to create a clean, linear history — especially before opening pull requests.
+    
+3. **Confusion Between Fork and Clone in Open-Source Work**  
+    When I first started contributing to open-source, I cloned repositories directly and couldn’t push my changes. I realized I should’ve used `git fork` to create my own copy of the repo on GitHub. After forking, I was able to push changes to my own version and submit pull requests to the original repository.
+
+Explain a recent challenge you faced with Git and how you addressed it
+A recent challenge I faced was implementing a consistent Git branching strategy across 100+ repositories used by multiple teams in my organization. Each team followed their own style — some had `main/dev`, others used `master/feature`, and a few used no long-lived branches at all. This inconsistency made CI/CD pipelines error-prone, releases chaotic, and collaboration difficult.
+
+To solve this, we standardized on a lightweight **trunk-based branching strategy** with well-defined rules around `main`, `release/*`, and `feature/*` branches — and rolled it out in phases across teams.
+
+At a company-wide level, multiple teams were independently managing Git repos, and the lack of a unified branching approach caused several issues:
+
+- CI pipelines were failing due to missing expected branches like `main` or `release`.
+- Some teams rebased public branches, which broke collaborators' work.
+- Merge conflicts were common in integration environments.
+- Releases were often delayed due to confusion about which branch was production-ready.
+- Proposed a **trunk-based development** model:
+    - `main` → always production-ready
+    - `release/x.y` → for stabilization and hotfixes
+    - `feature/*` → short-lived, rebased before merge
+- Outlined rules for using `merge`, `rebase`, and protection policies.
+- Created templates (starter repos) with the correct branch structure.
+- Set up default branch protections and PR requirements using GitHub Actions and branch policies.
+- Ran onboarding sessions and created a lightweight Git handbook tailored to our strategy.
+
+#### ✅ Step 4: Iterate with feedback
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/02-git/12-git-recent-challenege.md#-step-4-iterate-with-feedback)
+
+- Incorporated feedback from platform, dev, and QA teams.
+- Adjusted the policy to allow for temporary exceptions during migration.
+
+
+How do you handle merge conflicts in Git?
+
+When I encounter a merge conflict, I pause to understand which files are affected, examine the conflicting changes, and manually resolve them using a visual diff tool or editor. Once resolved, I mark the conflicts as resolved, stage the changes, and complete the merge or rebase.
+Git clearly indicates the files with conflicts during a `git merge` or `git rebase`: I manually edit the file to reflect the correct final code, based on the intended logic. Sometimes I use tools like: then mark as resolved completing the merge
+
+
+What are `ours` and `theirs` strategies in Git merges? How and when are they used?
+- **`ours`** strategy favors **your current branch’s changes**, even if the other branch has different content.
+- **`theirs`** isn't directly available as a merge strategy but can be used during conflict resolution in a rebase or a manual merge to **accept incoming changes over yours**. 
+
+
+Have you ever used git tags and why
+Yes, I’ve used Git tags primarily to mark release versions of our applications. It helps track which commit corresponds to a production deployment, and makes it easier to roll back or audit changes when needed.In one of my recent projects, we followed a simple release process where every stable build that passed all stages in our CI/CD pipeline was tagged with a version number — like `v1.0.3`.
+
+I used annotated tags to add context:These tags were then picked up by Jenkins and used as part of the deployment name — so we always knew what version was running in production. useful for marking release points, roll back support, versioned builds and consistent releases
+
+
+How do you combine multiple commits into a single commit in Git?
+I use **interactive rebase** to squash multiple commits into a single, meaningful commit before pushing my changes. This helps in keeping the Git history clean and easy to read. 
+
+most used git commands 
+git clone- Used to create a local copy of a remote repository when starting a new task or joining a project.
+git status-Shows the current state of the working directory — what’s staged, unstaged, and untracked.
+git add-Stages changes before committing. I use this before `git commit` to mark files I want to include.
+git commit- Saves a snapshot of the staged changes with a message describing the purpose.
+git push-Uploads local commits to the remote repository, usually after a commit or merge.
+git pull-Fetches changes from the remote and merges them into the current branch — helps keep in sync with team updates.
+git fetch-Downloads changes from the remote without merging — I use this when I want to review changes before integrating.
+git branch- Lists all branches or creates a new one. Branching is the foundation of my feature workflows.
+git checkout-Switches between branches or creates and switches in one go. I use this constantly during development.
+git rebase-Re-applies commits from one branch on top of another. Useful for maintaining a clean commit history before merging.
+
+
+
+I want to ignore pushing changes to a specific file in Git. How can I do it?
+To ignore future changes to a tracked file, I use the `assume-unchanged` flag. This tells Git to stop checking the file for changes, even though it's still in the repo.
+###  If the file is **already tracked**, and you want Git to **stop tracking changes**: 
+git update-index --assume-unchanged file.txt
+This keeps the file in the repo, but Git will act like it hasn’t changed — useful for config files that differ by environment.
+###  If the file should never be tracked
+Add it to `.gitignore` **before** committing it:
+
+
+
+What is the purpose of the `.git` folder in a Git repository?
+The `.git` folder contains all the metadata, configuration, and object database Git needs to manage version control. It is what transforms an ordinary directory into a Git repository.
+Git creates a hidden directory called `.git/` in the root of your project. This folder stores everything Git needs to track versions, branches, commits, and configurations.
+- **`HEAD`**  
+    A reference to the current checked-out branch. It tells Git “where you are” in the repo.
+    
+- **`config`**  
+    Local repository settings like remote URLs, user info, aliases, etc.
+    
+- **`objects/`**  
+    The actual content of your codebase — all commits, trees, and blobs are stored here in a compressed format.
+    
+- **`refs/`**  
+    Contains references to all branches and tags (like `refs/heads/main` or `refs/tags/v1.0.0`).
+    
+- **`logs/`**  
+    Records of updates to refs (used for debugging and recovery, e.g., with `git reflog`).
+    
+- **`index`**  
+    The staging area — where files go after `git add` and before `git commit`.
+
+- Without the `.git` folder, your project is no longer a Git repository.
+- If you delete or corrupt it, Git can no longer track changes.
+- If you copy the `.git` folder into another directory, you essentially clone the repo without using a remote.
+
+
+Can you restore a deleted `.git` folder?
+No, you cannot restore a deleted `.git` folder **on your own** unless you have:
+
+- A backup of the folder (manual or automated), or
+- A remote copy of the repository (e.g., on GitHub or GitLab)
+
+
+A teammate accidentally committed a Kubernetes Secret (base64 encoded) to Git. What should you do?
+
+Immediately remove the secret from the Git history using tools like `git filter-repo` or `BFG`, rotate the compromised secret, and enforce better secret management
+policies (e.g., use sealed secrets or external secret stores). Add sensitive files to `.gitignore`
+
+1. What is the difference between Git reset and Git revert?
+git reset moves the current branch pointer and can modify the staging area and working directory, depending on the mode used.
+
+git revert creates a new commit that undoes a previous commit without rewriting history. Revert is generally safer for shared branches.
+
+2. What is Git stash?
+Git stash temporarily saves uncommitted changes so you can switch branches or work on another task without committing incomplete work.
+
+
+What is Git cherry-pick?
+Cherry-pick allows you to apply a specific commit from another branch without merging the entire branch.
+
+
+4. How would you recover an accidentally deleted commit?
+I would use git reflog to locate the previous commit and create a recovery branch from that commit, assuming the commit is still available locally.
+
+
+7. Your Git push is rejected. How would you troubleshoot?
+I would examine the error message to determine whether the rejection is caused by authentication, branch protection, or the remote branch containing commits that my local branch doesn't have.
+git status
+git remote -v
+git fetch origin
+git log --oneline --graph --all
+
+
+8. A developer pushes a commit that breaks production. What would you do?
+I would identify the problematic deployment, restore the previous stable application version, and revert the problematic commit through the appropriate Git and CI/CD workflow.
+git revert <commit-id>
+git push origin main
+
+
+In a protected repository, I would submit the revert through a pull request instead of directly pushing to main.
+
+
+9. What is the difference between Git restore and Git reset?
+- git restore restores files in the working directory or unstages changes.
+- git reset can move branch history and modify the staging area.
+
+
+How do you prevent developers from directly pushing to production branches?
+I would implement branch protection rules, mandatory pull requests, required code reviews, CI/CD status checks, and restrictions on force pushes and branch deletion.
