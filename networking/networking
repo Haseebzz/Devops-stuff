@@ -1,4 +1,162 @@
+1. Client / Browser
 
+Is the issue affecting one user or everyone?
+curl -v
+2. DNS Resolution
+Does the hostname resolve to the correct IP?
+dig, nslookup
+3. Network Connectivity
+Can traffic reach the destination?
+ping, traceroute, mtr
+4. Firewall / TCP Port
+Is traffic allowed on the required port?
+nc, telnet, iptables
+5. Load Balancer / NGINX
+Is the web server accepting requests?
+curl, ss, systemctl
+6. Backend Application
+Is the application running and responding?
+curl, journalctl, top
+7. Database / Dependencies
+Can the application reach its dependencies?
+nc, database queries, logs
+
+
+DNS	Incorrect IP, NXDOMAIN, DNS timeout	dig, nslookup
+Network	Packet loss, routing issues, unreachable host	ping, traceroute, ip route, mtr
+TCP / Firewall	Connection refused, connection timeout	nc -zv, ss -tlnp, iptables
+TLS	Expired certificate, handshake failure	openssl s_client, curl -v
+Web server	NGINX down, incorrect port, configuration issue	systemctl, nginx -t, journalctl
+Load balancer	Unhealthy targets, incorrect health checks	Target health, metrics, curl
+Application	Crashes, slow responses, high CPU	top, curl, application logs
+Database	Slow queries, connection exhaustion, unavailable DB	nc, DB logs, query execution plans
+Could not resolve host	DNS resolution failure
+No route to host	Routing or network reachability issue
+Connection refused	No listener on the port or active rejection
+Connection timed out	Traffic dropped, routing issue or unresponsive destination
+SSL handshake failed	TLS configuration or certificate problem
+401 Unauthorized	Missing or invalid authentication
+403 Forbidden	Access denied
+404 Not Found	Resource or route doesn't exist
+500 Internal Server Error	Server-side application error
+502 Bad Gateway	Invalid response or failed connection to upstream
+503 Service Unavailable	Service unavailable, overloaded or no healthy targets
+504 Gateway Timeout	Upstream did not respond in time
+
+
+
+Question 1: Users report that an application is unreachable. How would you troubleshoot?
+Interview answer:
+
+I would first determine the scope of the issue, whether it affects one user or multiple users. Then I would troubleshoot layer by layer, starting with DNS resolution, network connectivity, firewall rules, and port accessibility.
+
+If network connectivity is working, I would check whether the web server and backend application are running, examine their logs, and verify that downstream dependencies are accessible.
+
+Troubleshooting commands:
+# Check DNS resolution
+dig app.example.com
+
+# Check basic host reachability
+ping app.example.com
+
+# Check network path
+traceroute app.example.com
+
+# Check TCP connectivity
+nc -zv app.example.com 443
+
+# Check HTTP/HTTPS response
+curl -v https://app.example.com
+sudo ss -tlnp
+sudo systemctl status nginx
+sudo journalctl -u nginx -n 50
+
+Question 2: Users report that the application is extremely slow. How would you troubleshoot?
+Interview answer:
+
+I would first determine whether the slowness is affecting all users or specific users. Then I would investigate network latency, packet loss, DNS resolution time, and application response time.
+
+If the network appears healthy, I would investigate server resource utilization, load balancer metrics, application logs, and downstream dependencies such as databases to identify the bottleneck.
+# Check latency and packet loss
+ping app.example.com
+
+# Investigate network path and latency
+mtr app.example.com
+
+# Check request response times
+curl -o /dev/null -s -w \
+'DNS: %{time_namelookup}\nTCP: %{time_connect}\nTLS: %{time_appconnect}\nTTFB: %{time_starttransfer}\nTotal: %{time_total}\n' \
+https://app.example.com
+
+# Check server resources
+top
+free -m
+iostat -xz 1
+
+
+Question 3: You can ping a server, but you cannot access the application. Why?
+Interview answer:
+
+Ping uses ICMP to verify basic network reachability. However, successful ping does not guarantee that the application is running or that its TCP port is accessible.
+
+I would verify the application's port, firewall rules, service status, and listening sockets.
+ping server-ip
+nc -zv server-ip 80
+curl -v http://server-ip
+
+
+On the server:
+sudo ss -tlnp
+sudo systemctl status nginx
+sudo ufw status
+
+Question 4: An application is accessible locally but not remotely. How would you troubleshoot?
+Interview answer:
+
+Since the application is working locally, I would focus on external network accessibility. I would verify whether the application is listening on the correct network interface, check the host firewall, and investigate cloud security groups, NACLs, routing, and DNS.
+curl http://localhost:8080
+sudo ss -tlnp | grep :8080
+sudo ufw status
+sudo iptables -L -n
+ip addr
+ip route
+
+Question 5: You can access an application using its IP address but not its domain name. What could be wrong?
+Interview answer:
+
+I would initially suspect a DNS resolution issue. I would verify that the domain resolves to the correct IP address, check DNS records, and investigate the configured DNS resolver and cached records.
+dig app.example.com
+nslookup app.example.com
+cat /etc/resolv.conf
+cat /etc/hosts
+
+Question 6: NGINX returns a 502 Bad Gateway error. How would you troubleshoot?
+Interview answer:
+
+A 502 error generally indicates that NGINX is reachable but is unable to obtain a valid response from its upstream application. I would check whether the backend application is running, listening on the expected port, and accessible from NGINX.
+
+I would also investigate the NGINX configuration and error logs.
+sudo nginx -t
+sudo tail -n 50 /var/log/nginx/error.log
+
+# Check backend
+sudo ss -tlnp | grep :5000
+curl -v http://localhost:5000
+
+# Check application service
+sudo systemctl status myapp
+sudo journalctl -u myapp -n 50
+
+Question 7: An EC2 instance in a private subnet cannot access the internet. How would you troubleshoot?
+Interview answer:
+
+I would verify that the private subnet's route table has a default route pointing to a NAT Gateway. Then I would verify that the NAT Gateway is available, located in a public subnet, and that the public subnet has a route to an Internet Gateway.
+
+I would also check security group outbound rules, NACLs, and DNS resolution.
+ip route
+dig google.com
+nc -zv google.com 443
+curl -v https://google.com
 
 The famous browser question, 
 how to see what connections you have on oyur machine, how to se what ips are behind a domain name and who your dns server is 
