@@ -1,1 +1,298 @@
 
+10 common linux commands
+ls (-a, -l, -ltr)
+cd 
+cat less, tail,head 
+grep 
+top,htop,ps, ps aux, pgre -a nginx,uptime- check system resources  
+df -h, du -sh -disk utuilization  
+free -h- check memory usage 
+systemctl - to restart services, check the status of services 
+chmod/chown - right people have permissions 
+scp/rsync- to copy files 
+find  
+curl- test web endpoints and apis
+awk - extract/process text
+iostat-monitor disk I/O
+
+
+Can you restore a lost PEM File?
+No, AWS does not allow you to retrieve a private key after its initial creation. If the PEM file is lost and no backup exists, we cannot SSH into the instance using that private key.
+However, we can regain access using AWS Systems Manager Session Manager or EC2 Instance Connect, provided the necessary prerequisites are configured.
+Create a new SSH key pair.
+Stop the affected EC2 instance.
+Detach its root EBS volume.
+Attach the volume to a temporary EC2 instance in the same Availability Zone.
+Mount the attached volume.
+Add the new public key to the original user's ~/.ssh/authorized_keys file on the mounted volume.
+Unmount and detach the volume from the temporary instance.
+Reattach the volume to the original EC2 instance as its root volume.
+Start the original instance and SSH using the new PEM file.
+
+
+Linux Server is slow due to high CPU utilization. How will you fix it?
+"I would first verify the CPU utilization and system load using uptime and top. Next, I would identify which processes are consuming the most CPU using top, htop, or pidstat.
+Once I've identified the process, I would investigate its application logs using journalctl to determine whether the high CPU usage is caused by a runaway process, increased traffic, a scheduled job, 
+or an application issue.
+Depending on the root cause, I would gracefully restart the service, adjust process priority, optimize resource allocation, or 
+scale the infrastructure if the workload legitimately requires more resources.
+Finally, I would verify that CPU utilization has returned to normal and implement monitoring and alerting to prevent recurrence or detect it earlier."
+
+
+`/var` is almost 90% full. What will be your next steps?
+"I would first verify the filesystem utilization using df -h. Then, I would use the du command to identify which directories and files inside /var are consuming the most disk space.
+Depending on my findings, I would clean up unnecessary rotated logs, package caches, or unused Docker artifacts after confirming they are safe to remove.
+If disk usage remains high, I would consider archiving data or expanding the storage capacity.
+Finally, I would verify that disk utilization has decreased and implement preventive measures such as log rotation, automated cleanup, and disk utilization alerts."
+
+
+Application deployed on NGINX returns "Connection Refused". How will you fix it
+I would first check whether NGINX itself is running and listening on the correct port, then verify that the application backend is also up and accessible. It could be a misconfiguration in the NGINX config or the application not listening on the expected socket or port.
+ try to access the app from the browser 
+ curl -I http://localhost
+ curl: (7) Failed to connect to localhost port 80: Connection refused - confirms the server refused the tcp handshake 
+ check if nginx is running 
+ sudo systemctl status nginx
+ if inactive or failed then sudo systemctl restart nginx
+sudo journalctl -u nginx -xe 
+check if nginx is listening on the right port 
+sudo netstat -tulnp | grep nginx
+No output? Then NGINX is not listening on the port you're accessing
+ Check NGINX Configuration
+ sudo nginx -t
+ Also verify your `/etc/nginx/sites-enabled/default` or your custom config:
+ server {
+    listen 80;
+    location / {
+        proxy_pass http://localhost:5000;  # Is your app running here?
+    }
+}
+### Verify the Application Backend
+sudo netstat -tulnp | grep 5000
+curl http://localhost:5000
+if it fails restart or debug your app 
+check firewalls/security groups  for inbound 
+sudo ufw status
+sudo iptables -L
+###  Look for SELinux or AppArmor Restrictions
+sudo getenforce
+- App crashed or not listening on correct port
+- Wrong proxy_pass value in NGINX
+- Port blocked by firewall
+- NGINX service not restarted after config change
+- App takes too long to start — NGINX proxies fail
+
+
+
+## SSH to an instance stopped working. How will you troubleshoot the issue?
+I would follow a step-by-step process to identify whether the issue is with networking (e.g., security group), the instance itself (e.g., crashed SSH service), or the credentials (e.g., PEM file or key mismatch). Based on the findings, I would take corrective actions accordingly. 
+
+confirm the error message
+### Check Instance Health & Reachability
+- Is the instance **running**?
+- Is it **reachable**?
+- If instance is unreachable → investigate VPC/subnet/NACL routing issues.
+  check if ip addr is correct and pem file
+### Verify Security Group Rules 
+make sure port 22 is open from op. 
+If using a **bastion host**, check its connectivity as well.
+
+Check firewall sudo ufw status 
+if active change to inactive
+### heck Network ACLs & Route Tables
+Ensure NACLs are not blocking traffic and public subnet has a route to internet gatewa
+
+Check if the instance has a **public IP** or **Elastic IP** attached.  
+Elastic IPs don’t change, but public IPs do if the instance is stopped and start
+
+### Validate PEM File & User
+- The PEM file is correct (`chmod 400`)
+- You're using the right username
+
+
+###  Try EC2 Instance Connect (Amazon Linux only)
+sudo systemctl status sshd
+tail -n 50 /var/log/auth.log  # or secure/log
+
+
+###  Rescue Mode
+- Stop the instance
+- Detach the root volume
+- Attach it to another instance
+- Mount it and edit `~/.ssh/authorized_keys` or repair config
+- Reattach and start the original instance
+
+
+How do you find and list the log files older than 7 days in the `/var/log` folder?
+You can use the `find` command with the `-mtime` option to locate files older than 7 days:
+
+find /var/log -type f -mtime +7
+
+
+
+How do you find and remove log files older than 30 days using `-exec` in a folder?
+You can use `-exec rm` with `find` to remove log files older than 30 days:
+sudo find /var/log -type f -name "*.log" -mtime +30 -exec rm -f {} \;
+
+
+How do you find and delete files larger than 100MB from a given directory?
+find /path/to/directory -type f -size +100M -exec rm -f {} \;
+
+
+
+ow do you get the list of users who logged into the system today?
+last | grep "$(date '+%a %b %e')" | awk '{print $1}' | sort | uniq
+
+
+Your website is not loading.
+
+**Task:**  
+Describe the step-by-step investigation process to identify and fix the issue.
+
+systemctl nginx/apache 
+check the error logs 
+check if html is in the right location
+
+
+### . **Is the site down for everyone or just me**
+curl -I https://yourdomain.com
+ping yourdomain.com
+
+DNS resolution 
+dig yourdomain.com
+nslookup yourdomain.com
+No IP? Check DNS settings in Route53 (AWS) or other DNS provider
+
+ Is the domain routed to the correct server 
+ curl -v https://yourdomain.com
+
+Network/Firewall check 
+telnet yourdomain.com 443
+nc -zv yourdomain.com 80
+- Check **security groups**, **firewalls**, or **NACLs** in cloud if ports are blocked.
+
+
+is web server running 
+sudo systemctl status nginx
+sudo systemctl status apache2
+
+if its down restart 
+sudo systemctl restart nginx
+
+### **Check Application Logs**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/03-linux/14-website-doesnot-load.md#-6-check-application-logs)
+
+Look at logs for crash reports or errors:
+
+
+###  **Check Disk/Memory/CPU**
+df -h
+top or htop
+free -m
+
+
+**Check Backend Services (DB, Cache, etc.)**
+- MySQL/Postgres down
+- Redis/Memcached connection error
+- App server crashes
+
+
+###  **SSL Certificate Issues**
+
+curl -Iv https://yourdomain.com
+
+SSL certificate problem
+If expired, renew via Let’s Encrypt or your CA.
+
+
+If the issue started after a deploy:
+- Rollback to the previous working build.
+kubectl rollout undo deployment your-deployment
+
+
+How do you remove the first and last line of a file using `sed`?
+sed '1d; $d' filename.txt
+
+
+What are the different types of variables in linux
+ local variables which are contained in the script and cannot be outside out of it 
+ envioronment variables- ar eglobal so they are not scoped within the script  
+ special - 
+
+
+Kill vs kill -9 in Linux 
+kill <pid>  tells kernel to kill the process 
+kill -9 <pid> forcefully kill the process you dont allow time the process to even clear 
+
+
+you need to find why a server is running slowly. what steps would you take? 
+start by checking system load with top/htop. look at cpu, memory usage, and identify any processes consuming excessive resources 
+use iostat and iotop to desk disk I/o, free -m for memory usage nad df -h for disk space. check for any netowrk issues using netstat or ss 
+review system logs in /var/log for any errors or warnings 
+
+A users home directory is filling up disk space on the root partition. how would you resolve this?
+check disk usage with du -sh /home/user to identify large files or directories 
+if possible move large files to another partition with more space using mv or rsync. 
+
+you need to secure a web server against common vulnerabilities. what measures would you take?  
+ensure all softwares are up to take using package manager apt 
+configure a firewall using iptables 
+disable unecessary services 
+implement https using ssl/tls certificyp to encrypt 
+use tools like fail2ban to block malicious ip and configure selinux for enchanced security  
+
+
+ssh service on your server is being targete by brute force attacks. what steps would you take to mitigate this?
+change the default ssh port from 22 to something less common in /etc/sshd.config 
+implement key based uathentication and disable password authentication 
+use fail2ban to block ips after a certain number of failed login attempts 
+allow only specific ip addresses to connect using iptables or ufw
+
+you need to automate backups of a directory to  a remote server? how would you do it 
+use rsync to efficient file transfers. set up ssh keyt based authentication between local and remote server 
+write  a script ro run rsync with the desired options and reschule it using a cron(crontab -e)
+
+A critical service has crashed and wont restart. what steps do you take to troubleshoot and resolve the issue?
+check status and logs using systemctl status servicename and journalctl -u servicename 
+look for any configuration errors or missing dependencies 
+verify the configuration file syntax nginx -t 
+resolve any issues and restart the service using  systemctl restart 
+
+your servers time is out of sync, causing issues with applications. how do you fix this? 
+install and configure ntp or chrony to synnrhonize time with ntp servers 
+use ntpq -p to check status of ntp peers 
+
+you need to create a new user and ensure they have no shell access. how would you do this?
+use useradd command with the -s option to set the users shell to /sbin/nologin 
+
+your server is running out of memory and starting to swap heavily. what actions would you take? 
+identify memory hogging processes using top or ps aux --sort =  %mem 
+consister stopping or restarting processes 
+increase swap space by creating a swap file 
+optimize application memory usage or add more physical memory to the server
+
+you need to restrict a users disk usage. how would you implement this? 
+use disk quatoas. enable quatos on file system by motofigin /etc/fstab and remounting file system
+then use edquota to set user specific disk quotas and quotaon to enable quotas
+
+A service needs to start on boot. how do you ensure this?
+enable the service using systemctl enable servicename.  and verify with systemctl is-enabled servicename 
+
+web server showign 502 bad gateway error
+check status and logs of both web server and backend server 
+verify backend service is runnign and  reachable. check configuration files for any misconfigurations. 
+ensure sufficient resources are available
+
+you need to find and kill all processes started by a specific user how do you do this?
+ using ps to list processes by user ps -u username 
+ pipe this to grep and awk to extract pid and pass them to the xargs 
+ ps -u username | grep -v pid | awk | xargs kill -9
+
+
+
+
+
+
+
+
