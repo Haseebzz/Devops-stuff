@@ -1,0 +1,133 @@
+What is cicd and why is it important for cloud deployments 
+CI-continuous integration: regularly merging code changes 
+CD-continious delivery/deployment automating release process 
+enables frequenet, reliable releases 
+catches bugs earler in development 
+reduces manual errors and deployment risks  
+essential for modern cloud applications  
+
+what is shift leftr in cloud security and devops  
+moving security earleir in the developoment lifecicle 
+finding issues before prod 
+automated security testing in cicd pipeline  
+
+how do i choose my iac tool(terraform vs cloudformation)? 
+
+ single clouid vs multi cloud 
+ecoystem and community support 
+team expertise and learning curve 
+
+monolothic and microservice architectures 
+ mono-simpler development deployment 
+ micro- better scaling team autonomy and tech flex 
+ team size, app complexity, scaling needs 
+
+what is git and why is it important 
+distributed version control system  
+tracks changes to files over times 
+main history and enable collaboration 
+
+basic git workflow
+clone/initialize repo 
+create or checkout a branch 
+make changes to files 
+stage changfes withj git add 
+commit changes with git commit 
+push changes to remote with git push 
+
+ec2 vs lambda
+ec2-virtual servers you manage 
+lambda- serverlss functions that run on demand 
+ec2-full control over os,network,scaling 
+lambda- zero infra managment 
+ec2- charged even wehne idle 
+lambda- pay only for execution time  
+
+what is iac and why its essential for cloud deployments 
+ manages infra thourhg code instead of manual processes 
+ enables consistent repeatable deployments 
+ treats infrastruicture configuration like application code 
+
+launch an ec2 but cant ssh connection time out error 
+security group - add rule allowing ssh port 22 from your ip 
+key pair - make sure using correct .pem file 
+public ip- check if instance has public ip 
+vpc- make sure its in a public subnet with internet gateway 
+ internet gateway- internet gateway attatched to the vpc
+ route table does teh subnet have a default rotue pooning to the internet gateway 
+ network acl does it allow inbound http traffic and outbound 
+ is linux firewall allowing traffic and appliation listening on the appropriate interface
+
+
+
+your devloper can see s3 buckets in the console but gets access denied when trying to upload files. 
+whats the iam issue 
+user has s3:listbucket permission but missing s3:PutObject 
+Add the missing upload permission 
+
+website is down ec2 is running but users get the site cant be reached error 
+security group- missing http port 80 or https port 443 
+Route table -missing route to the internet gatewayu 
+elastic ip-instance lost its public ip after restart 
+
+created an iam user for new employee but they cant log into the aws console what would you check  
+set a console password for user 
+enable programtifc access if they only need cli/api 
+make sure they have correct login url 
+check if user is in the right iam group with permissions 
+
+your ap worked today but today cantr connect to the RDS database 
+What are the quick things to check 
+security group rds secutriy group allows connection from ec2, 
+subnet group RDS iks in the right subnet 
+Credenmtials - 
+
+you cant delete an s3 bucket buckjet not empoy but it looks empty why wont it delete 
+vesrioned objects- delete all version first 
+multipart uploads- cancel incomplete upldoads 
+simple fix- exmpty bucket, completely then delete 
+
+a startup needs to build a photo sharing app like instagram. users will uplaod millions of photos daily, need a fast globval access ,and want features like imaging resizing, filters, and face detection. small team and limited budget how would you architect this system 
+s3+cloudfront- store original photos in s3, deliver via global CDN 
+Lambda- serverless image processing 
+APIGATEWAY- restufl api for mobile app 
+dunamodb- user porifle, photo metadata, likes, comments 
+
+difference betwen sql and no sql databases 
+sql- structued data, fixed schema 
+nosql- flexible schema horizonal scaling dodcuiment key-value 
+
+when wouuld you chosoe nosql db over a sql database
+choose nosql for large-scale applications rapid development with changing requirements, unstructured data, horizontal scaling needs 
+
+what are key principes of a good system design 
+scalability- handle increased load 
+reliability- minimize failures 
+availability- maximize uptime 
+consistency- data accuracy accross systems 
+security- protect against threats 
+performacne-optimize response times 
+
+what is caching and where can it be implemented 
+ browser level, cdn app level db level operating system level
+
+ what secutiy best practices should you implement in a cloud environment  
+ enable MFA for all accoutns , use least privelege 
+ encrypt data in tranasit and at rest 
+ regurlarly rotate access keys and passworeds 
+ enable logging and monitoring 
+ keep  jsystems updated and patched 
+ use vpc and security group 
+ implement backup and disaster recovery 
+ regualrlyt secutiy audits and penetration testing  
+
+how would you arhjitect a scalable web application thatr needs to hjadnle 1 million user  
+use load balancers to distribure traffic 
+implement autoscaling groups for web servers 
+use cdn for static content delivery 
+impolement databs read replicas 
+use cachign layers (redis/elasticache )
+design microservice architecture 
+implement moniutoreing and lkoggin 
+use muluitple availabiltioyt zones for redundancy 
+
