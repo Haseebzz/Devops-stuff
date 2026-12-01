@@ -1,0 +1,332 @@
+1. What is Kubernetes, and why is it used?
+Kubernetes is an open-source container orchestration platform used to automate the deployment, scaling, networking, and management of containerized applications.
+
+It provides:
+- Automatic scaling.
+- Self-healing and container restarts.
+- Service discovery and load balancing.
+- Rolling updates and rollbacks.
+- Declarative application management.
+2. Explain Kubernetes architecture.
+The control plane manages the cluster. Worker nodes run the application workloads.
+Component	Purpose
+API Server	Entry point for Kubernetes API requests
+etcd	Stores cluster configuration and state
+Scheduler	Determines which node should run a pod
+Controller Manager	Reconciles actual state with desired state
+Kubelet	Ensures assigned pods are running on a node
+Kube-proxy	Implements Service networking on many clusters
+Container runtime	Runs containers, such as containerd
+
+3. What is a Pod?
+A Pod is the smallest deployable unit in Kubernetes. It contains one or more containers that share networking and can share storage.
+
+Pods are ephemeral, meaning they can be terminated and replaced.
+4. What is a Node and a Cluster?
+A Node is a physical or virtual machine that runs Kubernetes workloads.
+
+A Cluster consists of a control plane and nodes working together to run and manage containerized applications.
+5. What is a Deployment?
+A Deployment manages application replicas and provides declarative updates, scaling, and rollbacks.
+
+For example, if I configure a Deployment with three replicas, Kubernetes works to maintain three replicas of that application.
+6. What is a ReplicaSet?
+A ReplicaSet ensures that the desired number of matching pod replicas is maintained.
+
+Deployments manage ReplicaSets, which in turn manage Pods.
+
+7. What is a Kubernetes Service?
+A Service provides a stable network endpoint for accessing a group of Pods, even when individual Pod IP addresses change.
+Service type	Purpose
+ClusterIP	Internal cluster access
+NodePort	Exposes a service through a port on cluster nodes
+LoadBalancer	Exposes a service using a supported external load balancer
+ExternalName	Maps a Service name to an external DNS name
+
+8. What is an Ingress?
+Ingress defines HTTP and HTTPS routing rules for accessing services from outside the cluster.
+
+It can provide hostname-based routing, path-based routing, and TLS termination through an Ingress controller.
+
+9. What is the difference between a ConfigMap and a Secret?
+A ConfigMap stores non-sensitive configuration, such as application settings and environment variables.
+
+A Secret is intended to store sensitive information such as passwords, API keys, and database credentials.
+
+Kubernetes Secrets are commonly base64-encoded, which is not encryption. Proper encryption and access controls should be configured.
+10. What is a Namespace?
+A Namespace provides logical separation of resources within a Kubernetes cluster.
+
+Namespaces can help organize environments, teams, permissions, and resource quotas.
+
+Examples include dev, staging, and production.
+11. What is the difference between a Deployment, StatefulSet and DaemonSet?
+Component	Purpose	Example
+Deployment	Manages interchangeable application replicas	Web application
+StatefulSet	Provides stable identities and persistent storage associations	Database
+DaemonSet	Runs a Pod on every eligible node	Log collection agent
+Job	Runs a task until completion	Database migration
+CronJob	Runs Jobs on a schedule	Daily backup
+
+12. What are liveness, readiness and startup probes?
+Kubernetes uses probes to determine application health.
+Probe	Purpose	Action on failure
+Liveness	Is the container functioning?	Restart container
+Readiness	Is the application ready to receive traffic?	Remove Pod from normal Service traffic
+Startup	Has the application finished starting?	Restart container if startup repeatedly fails
+
+This is particularly important for troubleshooting applications that are running but inaccessible.
+13. What are resource requests and limits?
+- Requests: Resources Kubernetes uses when scheduling containers onto nodes.
+- Limits: Maximum resource usage enforced for a container.
+For example:
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "250m"
+  limits:
+    memory: "256Mi"
+    cpu: "500m"
+
+
+Exceeding the memory limit can result in the container being terminated with OOMKilled. Exceeding the CPU limit generally results in CPU throttling.
+14. How does Kubernetes scaling work?
+Scaling type	Purpose
+Horizontal Pod Autoscaler (HPA)	Increases or decreases Pod replicas based on metrics
+Vertical Pod Autoscaler (VPA)	Adjusts Pod resource requests
+Cluster Autoscaler	Adds or removes worker nodes based on scheduling needs and capacity
+
+The difference is that HPA scales application replicas, while Cluster Autoscaler scales the infrastructure running them.
+15. What are Persistent Volumes and Persistent Volume Claims?
+- Persistent Volume (PV): A storage resource available to the cluster.
+- Persistent Volume Claim (PVC): A request for persistent storage from a workload.
+- StorageClass: Defines storage provisioning options.
+Example persistent storage configuration on AWS EKS.
+Persistent storage allows application data to survive Pod replacement.
+16. How do rolling updates and rollbacks work?
+Kubernetes Deployments gradually replace old Pods with new Pods during a rolling update, helping minimize downtime.
+kubectl set image deployment/myapp myapp=myapp:v2
+
+kubectl rollout status deployment/myapp
+
+kubectl rollout history deployment/myapp
+
+kubectl rollout undo deployment/myapp
+
+
+If the new deployment causes problems, I can roll back to the previous revision, provided application and database compatibility allows it.
+17. How does Kubernetes schedule Pods?
+The scheduler evaluates available nodes based on resource requests, available capacity, scheduling constraints, affinity rules, and taints and tolerations.
+
+It then assigns the Pod to a suitable node.
+
+The kubelet on that node is responsible for ensuring the assigned containers run.
+18. What are taints and tolerations?
+Taints prevent Pods from being scheduled on certain nodes unless the Pods have matching tolerations.
+
+For example, a company could dedicate certain nodes to GPU workloads and prevent regular applications from being scheduled there.
+
+Tolerations allow scheduling onto a tainted node but do not guarantee it.
+19. How do you secure a Kubernetes cluster?
+I would implement security using RBAC, least-privilege Service Accounts, Network Policies, secure secret management, vulnerability scanning, and regular patching.
+Security component	Purpose
+RBAC	Controls who can perform Kubernetes API operations
+Service Account	Provides an identity for workloads
+Network Policy	Restricts network traffic between workloads when supported by the networking plugin
+Secrets	Stores sensitive configuration
+Image scanning	Identifies vulnerabilities in container images
+
+20. What is Helm?
+Helm is a package manager for Kubernetes. It uses reusable packages called charts to simplify application deployment and configuration.
+
+Instead of manually maintaining multiple Kubernetes YAML files for different environments, I can use Helm templates with different configuration values.
+helm install myapp ./mychart
+helm upgrade myapp ./mychart
+helm list
+helm rollback myapp 1
+
+
+21. How do Kubernetes, Docker, CI/CD and ArgoCD work together?
+Docker builds and packages the application into a container image. CI/CD automates building, testing, scanning, and publishing the image. Kubernetes runs and manages the application, while ArgoCD synchronizes Kubernetes configuration with Git.
+GitHub
+Developer pushes application code
+
+Jenkins / GitHub Actions
+Build, test and scan application
+
+Docker
+Build and tag container image
+
+Amazon ECR
+Store container image
+
+GitOps Repository
+Update deployment image version
+
+ArgoCD
+Detect and synchronize desired configuration
+
+Kubernetes / EKS
+Pull image and run application Pods
+
+This is one of the most important questions for connecting everything you've been learning.
+Part 2: Kubernetes scenario-based interview questions
+22. A Pod is in CrashLoopBackOff. How would you troubleshoot?
+CrashLoopBackOff means a container repeatedly terminates or fails and Kubernetes is delaying subsequent restart attempts.
+
+I would investigate container logs, Pod events, configuration, resource limits, and application dependencies.
+kubectl get pods
+kubectl describe pod mypod
+kubectl logs mypod
+kubectl logs mypod --previous
+
+
+Common causes:
+- Application crashes.
+- Missing environment variables or Secrets.
+- Incorrect startup command.
+- Failed liveness probes.
+- Memory exhaustion.
+- Unavailable database or dependencies.
+23. A Pod is stuck in Pending state. What would you check?
+I would check Pod events to determine why the Pod cannot be scheduled or started.
+kubectl describe pod mypod
+kubectl get nodes
+kubectl describe node mynode
+kubectl get pvc
+
+
+Common causes include insufficient CPU or memory, node scheduling constraints, taints, or unavailable persistent storage.
+24. A Pod shows ImagePullBackOff. How would you troubleshoot?
+This means Kubernetes cannot pull the required container image and is backing off before retrying.
+kubectl describe pod mypod
+kubectl get events
+
+
+I would verify the image name and tag, registry availability, registry credentials, IAM permissions, and network connectivity from the worker node.
+25. A Pod was terminated with OOMKilled. What would you do?
+I would investigate whether the application exceeded its memory limit due to insufficient resource allocation or a memory leak.
+kubectl describe pod mypod
+kubectl top pod mypod
+kubectl logs mypod --previous
+
+
+I would adjust memory allocation if justified, investigate application memory consumption, and monitor for recurrence.
+
+kubectl top requires a working resource metrics API.
+26. Pods are running, but customers cannot access the application. How would you troubleshoot?
+I would troubleshoot the request flow layer by layer, checking the Ingress, Service, Service endpoints, Pod readiness, listening ports, and network policies.
+kubectl get ingress
+kubectl get svc
+kubectl get endpointslices
+kubectl get pods -o wide
+kubectl describe svc myservice
+kubectl logs mypod
+
+
+DNS / External Load Balancer
+Is the external endpoint reachable?
+
+Ingress
+Are routing rules configured correctly?
+
+Service
+Are selectors and ports correct?
+
+EndpointSlice
+Are healthy Pod endpoints registered?
+
+Pod
+Is the application ready and listening?
+
+Database
+Can the application reach dependencies?
+
+Notice how this is very similar to your previous NGINX and load balancer troubleshooting questions.
+27. Two Pods cannot communicate with each other. What would you check?
+I would investigate Pod IP addresses, Service discovery, DNS resolution, Network Policies, destination ports, and cluster networking.
+kubectl get pods -o wide
+kubectl get svc
+kubectl get networkpolicy
+kubectl exec -it mypod -- sh
+
+
+From inside the source Pod, assuming the required tools are available:
+nslookup myservice
+curl -v http://myservice:8080
+nc -zv myservice 8080
+
+
+28. A worker node is in NotReady state. How would you troubleshoot?
+I would investigate node health, kubelet status, container runtime, resource exhaustion, and connectivity between the node and control plane.
+kubectl get nodes
+kubectl describe node mynode
+kubectl get pods -o wide
+
+
+On the affected worker node:
+systemctl status kubelet
+journalctl -u kubelet -n 100
+systemctl status containerd
+top
+free -h
+df -h
+
+
+If necessary, I would safely evacuate workloads and repair or replace the affected node.
+29. A new Kubernetes deployment is failing. How would you troubleshoot?
+I would check rollout status, Pod events, application logs, image versions, resource availability, and readiness probes.
+kubectl rollout status deployment/myapp
+kubectl describe deployment myapp
+kubectl get pods
+kubectl describe pod mypod
+kubectl logs mypod
+
+
+If the deployment is impacting customers, I would consider rolling back to the last stable version.
+kubectl rollout undo deployment/myapp
+
+
+30. An application running in Kubernetes is experiencing high CPU utilization and slow responses. What would you do?
+I would investigate Pod resource utilization, application logs, incoming traffic, resource limits, CPU throttling, and downstream dependencies.
+kubectl top pods
+kubectl top nodes
+kubectl describe pod mypod
+kubectl logs mypod
+kubectl get hpa
+
+
+Depending on the root cause, I would optimize the application, adjust resource allocation, or scale the number of replicas.
+31. A Kubernetes Service has no endpoints. What could be wrong?
+The Service selector might not match the Pod labels, or the Pods might not be ready to receive traffic.
+kubectl describe svc myservice
+kubectl get pods --show-labels
+kubectl get endpointslices
+kubectl describe pod mypod
+
+
+For example, the Service might have:
+selector:
+  app: backend
+
+
+But the Pod has:
+labels:
+  app: frontend
+
+
+Because the labels do not match, the Service will not select that Pod.
+32. A Pod cannot connect to its database. How would you troubleshoot?
+I would verify the database hostname, DNS resolution, destination port, Network Policies, security groups, database credentials, and application configuration.
+kubectl logs mypod
+kubectl describe pod mypod
+kubectl get networkpolicy
+kubectl exec -it mypod -- sh
+
+
+From inside the Pod, if these tools are installed:
+nslookup db-hostname
+nc -zv db-hostname 3306
+
+
+If TCP connectivity succeeds, I would investigate database authentication, connection limits, and database availability.
