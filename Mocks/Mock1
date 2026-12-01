@@ -1,0 +1,168 @@
+
+
+Tell me about yourself and your experiences
+Over the past 4 years i specialize in devops paritcually in automationg and optimizing cicd pipelines with cloud infrastructure on a focus with aws. at viacom   i imrpvoed the continous integration  which sped up deployment cycle  by 40 percent. I also led major projects  to migrate our systems  to a cloud based infrastructure using docker and kubernetes  this not only enchanced our scalability  but also cut down cossts significantly.  ive implemented prometheand and grafana to monitor ystem byu reducing downtime y 50percnet. i aslo manage five kubernetes clusters  running on aks  and was my respobsilibty to make sure that our workfloads run efficiently and securely. this  excietes be because it offers the opportunity to leverage my skills in  AWS  and cicd processes at larger scale and a more challenging environment.  im drawn to your companys innotative approach to cloud solutions adn im eger to contribute to contributre to projects that focus on scalable cloud infrastructure.   
+
+
+can you tell me a challenging project that you have worked on? 
+at viacom during an early phase of cloud adoption  we face siginificant issues with legacy system which were not optomized for the cloud  environment and this led  to performcence bottlenecks and increased costs.   i was taked with leading a project to migrate  these systems  to a scalable cloud based infrastructure  that will not only resolve these issues but enchance system  reliablity and reduce operating costs.  I initiated the project by conducting a thorough analysis of our  existing infrastructure  and identifying key components  that could benefit from cloud scalability  and automation . i collaberated with other teamates and we implemented  a series of migration to aws  utlizing  services like ec2 rds and s3  along with docker containers for application deployment and kubernetes for container  orechestration.  i developed the cicd pipelines using jenkins that  integrated with our new cloud setup ensuing smooth automate dtranstion s during dfeployment phases. the project was a success  resulting in a 50% reduction in downtime and a 30% cut in operational costs our deployment cycle sped up by over 40% significantly increasing  our teams productivity and application performance. this project not only demonstrated ability to lead and execute complex migrations  efffectivlyt by also sharpening my skills in optimizing and managing cloud-based environments
+
+
+
+Linux  
+talk about your experience with managing linux servers
+ive been managing linux  servers for 4 years focusing on optimizing and securing high  traffic environments. during my previous jobs i oversee 25 linux servers that support development and production. my responsibilities include routine maintenance  security pathces, performance monitoring using tools like nagio . i recently led a project to optimize a patchet confiuration  resulting in a 30% improvement in response times  during peak traffic . i also managed server security setting up  setting up firewalls and ssh access controls to safegaurd against vulnerabilities . additionaly i use bash scripts to automate  deployments and this has greatly enchanced  our teams efficiently.
+
+
+ how do you create and manage user accounts on a linux system?
+  i use user add command followed by the username 
+  sudo useradd test
+  sudo passwd test 
+   involves setting permissiosn and adding user to groups 
+   sudo usermod  -ag test 
+
+how do you monitoir actie process and manage them on a linux system 
+top command shows us realtime view of running processes seing cpu and =mempory which is crucual for performance monitoring 
+use kill to manage process if taking resources  
+
+
+how do you check which ports are open on a server
+ use the netstat -tuln which provides  information about network connection and open ports along with procol and status  
+
+
+
+Networking - can you explain the difference between tcp and udp?
+  tcp and udp are both transport layer protocols  used for sending data over the internet but they differ signficiantly in how they manage the transmission of data. TCP  is connection  oriented meaning it requries a handshake process to establish  a connection before  any data can be sent.  it involes 3 steps, first is synchronized  where client sends a sin packet to the server to initiate a connection. next is the synchronized  acknowledge step  where  the server responds with a sin act packet to acknlowdge  the connection request and the final step is the acknlowdge step  where the client sends an act packet back  to the server and connection is estalished. this ensures a reliable connection is made before  data transfer begins which is why its preferred for apps where data integriy is crucial like email webrowsing. udp is connectionless no handshake data is send  directly without establishing a connection making it faster but less reliable  does not gurantee delivery so its good where apps where feed is more  critical like video streaming and online gaming 
+
+can you list examples of dns record types and explain what they are used for?
+ theres quite a number of dns record types but ill mention a few  we have the address records  known as a rcords which tranlstates domain  names to an ip address. we have cname records whih are to alias one name to another.  we also have mx record  known as mail  exchange records which directs emials to a male server configured  to accept emails on behalf ot the domain 
+
+how do you implement a secure vpn connection for a remote team? 
+i will choose a reliable vpn protocel like openvp which rebusts  encryption standards. I would set up an openvp server on a  machine that is highly aviaalbe and secure. each team will install teh vpn client software on their devices. ill generate certificates for both the server and each client  to ensure encrypted  communications after configruing  the server with approprate routing and ifrewall permit only autorized  acces and dsitriburte cliebnt  configurations securely.  regular audits and updates will be scheduled  to mtaintain security standards  and adapt to any new threats. 
+
+What steps would you take to troubleshoot a dns resolution problem? 
+ns lookup or dig to test dns repsonves from the configure dns server ill cehcj network connectiviey if the server is reachable but not resolving names correctly  of verified dns server configuration. ill check the time to live values of the dns records to ensure theyr not cached beyonf the experiation. i might temporaly switch to a publis dns service like googke 8.8.8.8  i will also check system logs or config changes
+
+
+
+AWS 
+how do you Ensure High availability and for tolerance in your AWS deployments
+I would typically use a combination of AWSservices and Architectural best practices for instance I deployapplications across multiple availability zones within a region toensure that if one availability Zone fails the application can still operatefrom another one I utilize AWS elastic load balancing to distribute incomingtraffic across healthy Amazon ec2 instances in
+
+order to prevent any singlepoint of failure additionally I Implement Amazon RDS multi-az or multiavailability zone deployments for dat databases in order to handle failoverautomatically to a standby instance in case of an outage for statelessapplications I Ed of to scaling to adjust the number of instancesdynamically based on traffic ensuring performance remains consistent withoutmanual intervention
+
+what strategies would you use for monitoring andoptimizing costs on AWS
+ Monitor and optimize AWS costs I start by utilizing AWS cost Explorer toanalyze and visualize spending patterns over time these tools helps to identifyTrends you know pinpoint cost drivers and detect anomalies I Implement taggingstrategies to all at costs accurately across different departments or projectsensuring transparency and accountability for optimization I useAWS trusted advisor to get recommendations on where I could reducecosts such as identifying underutilized ec2 instances that can be downsized orterminated I also take advantage of reserved instances and savings plans forworkloads with predictable usage patterns which can significantly reduceour costs compared to On Demand pricing moving on security is Paramount in Cloudenvironments
+
+
+how well you followsecurity practices by asking describe how you secure applications and data onAWS
+ I adopt a layered security approach toprotect both applications and data I start by securing the network l areusing Amazon virtual private cloud or Amazon VPC setting up security groupsand network access control list or ACLS to control inbound and outbound trafficto ec2 instances and other AWS resources I use AWS policies to enforce leastprivileged access controls to AWS services for data security I ensure thatall data stored in Amazon S3 buckets are encrypted at rest using AWS KeyManagement Service or AWS KMS I also enforce encryption in transit using TLSacross all services additionally I regularly audit
+
+configurations with AWSconfig and monitor real time security events using Amazon God duty to quicklyrespond to potential security threats
+
+
+
+CICD
+what cicd tools have you used can you walk usthrough them
+pport which allows me to customize pipelines according to specific projectneeds for project Pro hosted on gitlab I leverage gitlab CI due
+
+to it seamlessintegration with the repository enabling a straightfor setup of pipelines thatautomatically trigger builds tests and deployments based on commits or Mrequests
+
+
+
+specific challenge you faced with cicd
+s dealing with flaky tests that would pass locally but fail in thepipeline and this was causing delays and confusion across the team to resolvethis I implemented a more robust test environment that closely mirrored ourproduction setup I also introduced parallel execution of tests to reduceweight times
+
+and I added retry mechanisms for tests that were prone tointermittent failure due to external dependencies if you remember earlier inthis video we talked about the star approach so you want to mention theresults that the changes you made had something like these changes improve thereliability of our deployment process and reduce the manual interventionrequired to manage test failures
+
+
+how youintegrate security measures in your cicd pipelines to ensure that you canmaintain secure development practices
+inorder to ensure security within cicd pipelines I incorporate severalpractices first I use secret management tools like hashiko Vault to handle APIKeys credentials
+
+and other sensitive data ensuring they're not exposed in thecodebase I integrate security scanning tools such as Sona Cube for staticanalysis and sneak for dependency checks directly into the pipeline this ensuresthat every piece of code is scanned before it's deployed additionally Ienforce the principle of least previlege by setting granular access controls onboth the pipeline and deployment environments
+
+
+Terraform
+ can you talkabout terraform State Management and when you know about terraform State lock
+ terraform state is a file thatterraform uses to track the state of all resources it manages it records metadataabout what infrastructure was created the dependency tree and theconfiguration used for those resources ter from state allows terraform to mapReal World Resources to your configuration to keep track of
+
+metadataand improve performance for large infrastructures on the other hand aterraform State lock is used to prevent others for example your teammates frommaking conflicting changes when a terraform operation is being executedthis locking mechanism ensures that the state file is only being Modified by oneoperation at a time thus avoiding potential conflicts and inconsistenciesthat could arise from concurrent operations now giv terraforms powerfulautomation capabilities safeguarding against accidental delions
+
+
+
+
+ how do you prevent unintentionalresource destruction in terraform
+ you can say to protectresources from being accidentally destroyed you can add a life cycle blockand set to prevent un called destroy flag to
+
+True within the resourceconfiguration in terraform when this attribut is set terraform will refuse todestroy the resource even if an attempt is made to delete it via terraform planor terraform apply this adds an extra layer of safety which ensures thatcritical resources aren't accidentally removed from the infrastructure to gaugeyour experience with structuring terraform configurations 
+
+
+ what terraform modules are and what the advantages are
+ modules help to encapsulateterraform configurations so that they can be
+
+reused and shared terraformmodules help to keep terap code dry and by dry I mean don't repeat yourself themodules also help to manage source code effectively and they allow you to breakdown complex systems into manageable components for example you might have aterone module for setting up an AWS virtual private cloud with all thenecessary networking resources which can then be reused in multiple environmentsor shared within the community in the terraform registry managing dependenciesis a critical aspect of using terraform effectively
+
+how do you ensure modules interact correctly
+ terraform dependencies between modules are manag by passing outputsfrom one module
+
+to another module as an input for instance if one module createsa VP V PC and another deploys instances the VPC ID and the subnet IDs generatedby the VPC module will be outputs that serve as necessary inputs for theinstance module this ensures that the instance's module does not run until theVPC module has completed
+
+
+
+describeDocker and explain its significance
+Docker is a platform that allows developers to package applications andtheir dependencies into containers and a container is a lightweight Standaloneexec utable package that includes everything needed to run a piece ofsoftware including the code runtime libraries and other dependencies thisensures that the application will run consistently across anyenvironment Docker is crucial in devs because it simplifies configurationmanagement accelerates the development life cycle and supports cicd practicesby providing a consistent environment from development to production ctionDocker helps to eliminate the it works of my machine problem enhancingcollaboration and efficiency next
+
+
+
+ how do you handlepersistent data in containers
+  I use Docker volumes they're completely managed byDocker and are decoupled from the life cycle of the container meaning datapersists even when the container is deletedand to set them up one has to Define Docker volumes in the docker file or viathe docker wrong command and this helps to ensure data persistence acrosscontainer restarts and container updates
+
+
+ minimizing Docker image sizes
+the smallest base image that meets the application requirementssuch as an Alpine Linux image which is minimalistic yet felyfunctional second I leverage multi-state builds in doc files and this allows meto use one image for building the application and a smaller cleaner imageto run it in the build stage I install all necessary build tools anddependencies compile the application then copy only the executable and itruntime dependencies to the final image I also have a video that covers all youneed to know about Docker Multistate builds so watch it to learn moreAdditionally you can mention removing unnecessary files such as cash you knowtemporary files and build dependencies you know and
+
+also combining layers whereappropriate to reduce overhead finally regularly scanning images duringdevelopment with tools like Docker slim help to analyzeand recommend further optimizations
+
+
+ what is kubernetesand what is its impact on container management
+ kubernetes is an open source container orchestration platform that automatesthe deployment scaling and management of containerized applications it groupscontainers that make up an application into logical units for
+
+easy managementand Discovery cuberes enhances container management by providing features todeploy networks to provide service Discovery to scale applications up ordown maintain load balancing check health of applications and manageresource allocation based on user definedconfigurations kubernetes is highly efficient in maintaining the desiredstate of the deployed applications and it automatically replaces or recreatescontainers that fail containers that get deleted or get terminated this not onlyensures High availability but also provides load balancing services todistribute Network traffic and to ensure consistent application performance ifyou Autos scaling
+
+
+ todescribe how you set up autoscaling
+in kubernetes and a really good answerwould be to set up Autos scaling in kubernetes I'll use the horizontal Pautoscaler also known as HPA this resource automatically scales the numberof pods in a deployment or replica set based on observed CPU utilizationor other selected metrics so firstly you want to mention that you define thedeployment and ensure metric collections through metric server deployed in thecluster then you also want to mention I'll create a HPA horizontal Portautoscaler resource specifying the minimum and maximum number of portsallowed and the CPU utilization threshold that triggers the scaling theHPA or horizontal Port of the scal adjust the number of ports dynamicallybased on the
+
+rules defined ensuring the applications meet performance standardswithout over utilizing resources
+
+
+
+ could you talk about an instance where you had to troubleshooting and fixa failing pod
+ in one instance I encountereda situation where a pod was continuously crashing after deployment so totroubleshoot I first checked the Pod logs using the qctl logs commands whichindicated a configuration error I then used qctl describe pod passing in
+
+thePod name to get more details about the Pod States and events the event logshowed that the pod was enabl to mount a required persistent volume investigatingfurther I realized that the persistent volume claim was pointing to anon-existent storage class after correcting the persistent volume claimto reference the correct storage class and ensuring the underlying storageresources were available the port was able to start successfully this approachnot only fixed immediate issues but also improved our deployment script toprevent similar errors in the future managing sensitive data securely isessential in any deployment
+
+what are somestrategies you use in handling secrets in kubernetes
+ in kubernetes secrets are used to store and manage sensitiveinformation such as passwords o tokens and SSH keys and in order to managesecret securely I typically store them in kubernetes secret objects which canbe mounted as data volumes or exposed as environment variables to be used by thecontainers in a pod I also ensure that access to secrat is tightly controlledthrough kubernetes Outback or Ro based Access Control where only specific rolesthat require access to those Secrets can retrieve them additionally for enhancedsecurity I integrate kubernetes with externalsecret Management Systems like hashiko Vault providing an
+
+extra layer ofencryption and auditing capabilities
+
+
+
+ how do youensure that infrastructure and applications are monitored effectively
+  in Cloud environments I Implement a comprehensivemonitoring strategy using tools such as Amazon Cloud watch or Prometheusdepending on the infrastructure for instance with Amazoncloudwatch have set up metrics to monitor CPU utilization dis IO andnetwork traffic of ec2 instances I've also created alarms in cloudwatch tonotify teams Via SMS or emails if metrics exceed predefined thresholds inthe ating potential performance or system health issues additionally I
+
+usePrometheus for more granular monitoring setting up custom metrics that arerelevant to our application specific needs and using grafana for detailedvisualization this approach not only helps in maintaining Optimal Performancebut also ensures High reliability and availability of our applicationseffective alerting is key to proactive Incident Management
+
+
+your methods for setting up alerts based on performancemetric
+I use a tool like Prometheus for metric collection Ander manager forhandling alerts I first determine critical performance thresholds based onhistorical data and application requirements such as response
+
+timeserror rates and resource utilization for instance I might set an alert if CPUutilization exceeds 80% for more than 5 minutes which indicates a potentialoverload using Prometheus I write query rules that trigger these alerts when theconditions are met these alerts are then managed by alert manager which isconfigured throughout notifications to the appropriate channels such as slackemail or an on call management platform like pager duty this setup ensures thatthe entire team receives timely notifications for actionable issuespotentially preventing down times 
+
+
+
+ask about current challneges a team is racing and how someone in this role can help them solve this? 
+how would you evaluate success for this position
+what would be the first few 1-3 months like would there be any training how would that look like 
+any oncall rotations 
