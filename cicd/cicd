@@ -1,0 +1,921 @@
+### **1. What is CI/CD, and why is it important?**
+
+CI/CD is a practice that automates the process of building, testing, and deploying applications. It helps teams deliver software faster, reduce manual errors, detect bugs earlier, and maintain consistent and reliable deployments. reduces manual errors and accelerates reliable software delivery it improves deployment speed consistency reliability and devloper productivity reduce downtime and manual work
+
+### **2. What is the difference between Continuous Integration, Continuous Delivery, and Continuous Deployment?**
+
+- **Continuous Integration (CI):** Developers frequently integrate code changes that are automatically built and tested. catch   scamll frequest integrations reducec deployment risk 
+    
+- **Continuous Delivery:** Code is automatically built, tested, and prepared for production deployment, which may require manual approval.
+    
+- **Continuous Deployment:** Every change that passes the required checks is automatically deployed to production.
+    
+Stages of a cicd 
+ source build test secuity dscaning dfeploy monitoring vlaidate software quality before changes 
+
+
+What tools 
+jenkins github actions gitlab argocd  
+
+What is iac 
+managing infra using version control code like terraform makes infra reporducable scalable 
+
+gitops 
+using git as a single source of truth  both deployment mechanism  and audit log 
+
+How do you secure a cicd pipeline
+should exist in every stage like secrets managment 
+RBAC 
+dependency scannign signed artifgacts 
+least privialed access 
+
+What is rollback strategy
+restores prevoous deplomyent version phase  blue green canary versionoe releases so its in production withopuit rollback  
+
+how do you handle secrets in cicd
+ never hardcode use vauilt cloud secret managers kubernetes secrets encyrpted variables
+
+how to optimize slwo pipeliens 
+parallel jobs caching dependencies inceremetal builds test optimization
+
+what is artifact managment
+ version built outputs like binrary  or container images sroted in  repos like artifactory nexus and container registeries  ensure deployments are consisten accross enviorments
+
+A deployment failed in production, what would you do? You should say, I would assess the impact, stop further rollout, rollback if needed, investigate logs and metrics, and perform root cause analysis. In summary, stability comes before debugging.
+
+ How do you design a production-grade pipeline? A production pipeline includes automated testing, a security scanning, approval gates, observability, rollback mechanisms, and infrastructure automation. A pipeline should increase confidence, not just automate deployments.
+
+How do you reduce deployment risk? You should use feature flags, canary releases, monitoring, automated testing, stage rollouts. Safe deployments should be incremental and observable.
+
+ How do CI/CD and Kubernetes work together? CI builds and test applications, and CD deploys them in Kubernetes using Helm, Argo CD, Flagger, or kubectl-based automation. So, Kubernetes provides the runtime platform, and CI/CD provides the delivery automation.
+
+What metrics matter in CI/CD? The key metrics that you should focus are deployment frequency, lead time, change failure rate, and MTTR, mean time to recovery.  
+High-performing teams optimize both speed and reliability.
+
+ What is the difference between Jenkins agents and controllers? The controller manages the pipeline orchestration and scheduling, while agents execute the actual jobs.  
+Using distributed agents improves scalability and isolates workloads. So, agents allow pipelines to scale horizontally without overloading the controller.
+
+What are feature flags?  
+Feature flags allow teams to enable or disable functionality without new code.  
+They help reduce deployment risk and support gradual rollouts. So, feature flags decouple deployment from release.
+
+How do you prevent pipeline failures caused by flaky tests? The strategies that you should follow are isolating the flaky tests, retries, improving test reliability, separating critical versus non-critical tests. Remember that unstable tests reduce trust in the pipeline.
+
+What is immutable infrastructure? Immutable infrastructure means servers or containers are never modified after deployment. Instead of patching systems, new versions are redeployed. So, immutable infrastructure improves consistency and reduces configuration drift.
+
+What is drift in infrastructure? Drift happens when actual infrastructure differs from the declared infrastructure as code configuration. This often happens through manual changes. Remember, drift breaks consistency and makes the environments unpredictable.
+
+
+How do you monitor CCD pipelines? You should use logs, metrics, alerts, dashboards, and deployment tracking. Common tools are Prometheus, Grafana, Elastic Stack, DataDog. You cannot improve delivery reliability without visibility.
+
+What is shift-left testing security? Shift-left means moving testing and security earlier in the development life cycle instead of waiting until production.  
+Examples of shift-left testing are SAST, [music] dependency scanning, unit testing, IAC scanning. So, the earlier you catch issues, the cheaper they are to fix.
+
+What is idempotency in automation? Idempotency means the same automation multiple times always produces the same result without unintended side effects. This is critical for tools like Ansible and Terraform. Remember, reliable automation should be safe to rerun at any time.
+
+What's the difference between Docker and Kubernetes? Docker is a container runtime used to package applications, while Kubernetes is an orchestration platform used to manage containers at scale. So, Docker creates the containers and Kubernetes manage them.
+
+How do you handle database changes in CCD? Database changes should be version controlled and deployed carefully using migration tools and rollback strategies. Common practices include schema versioning, backward compatible changes, automated migrations. So, database deployments should be treated with the same discipline as application code with version control, automated testing, and safe rollback strategie
+### **3. Explain an end-to-end CI/CD pipeline.**
+
+**Code Commit**
+
+Developer pushes code to GitHub
+
+**Pipeline Trigger**
+
+Webhook triggers Jenkins or GitHub Actions
+
+**Build**
+
+Install dependencies and compile code if necessary
+
+**Test**
+
+Run unit and integration tests
+
+**Security Scan**
+
+Scan source code and dependencies
+
+**Package**
+
+Build, scan and tag Docker image
+
+**Publish**
+
+Push image to ECR or Docker Hub
+
+**Deploy**
+
+Deploy the application to EC2 or Kubernetes
+
+**Monitor**
+
+Validate application health, metrics and logs
+
+If any required stage fails, the pipeline should prevent the application from progressing to deployment and notify the appropriate team.
+
+### **4. What is Jenkins, and how does it work?**
+
+Jenkins is an open-source automation server used to build, test, and deploy applications. It integrates with Git repositories, build tools, Docker, Kubernetes, and cloud platforms to automate CI/CD workflows.
+
+### **5. What is the difference between a Jenkins controller and an agent?**
+
+- **Controller:** Manages pipeline configurations, schedules jobs, and coordinates execution.
+    
+- **Agent:** Executes assigned pipeline tasks, such as building, testing, and packaging applications.
+    
+
+Using multiple agents allows Jenkins to distribute workloads and run builds in parallel.
+
+### **6. What is a Jenkinsfile?**
+
+A Jenkinsfile defines the CI/CD pipeline as code. It is typically stored in the application's Git repository, allowing pipeline configurations to be version-controlled.
+
+### **12. What is the difference between rolling, blue-green, and canary deployments?**
+
+**Rolling deployment**
+
+Gradually replace old application instances with new ones.
+
+**Blue-green deployment**
+
+Maintain two environments and switch traffic after validating the new version.
+
+**Canary deployment**
+
+Send a small percentage of traffic to the new version before gradually increasing it.
+
+90% old version
+
+10%
+
+Old version
+
+New version
+### **16. A developer pushes code, but the pipeline doesn't trigger. What would you check?**
+
+I would check whether the webhook was delivered successfully, whether the pipeline is configured for the correct branch, and whether the workflow configuration is valid.
+
+**Check:**
+
+- Webhook configuration and delivery logs.
+    
+- Branch and path filters.
+    
+- Jenkinsfile or GitHub Actions YAML.
+    
+- Repository and pipeline permissions.
+    
+
+### **17. A Jenkins pipeline fails during the build stage. How would you troubleshoot?**
+
+I would review the Jenkins console output to identify the exact error. Then I would investigate whether the failure is caused by compilation errors, missing dependencies, incorrect tool versions, permissions, or network connectivity.
+
+After resolving the issue, I would rerun the pipeline and validate the build.
+
+### **18. The application builds locally but fails in CI. What could be wrong?**
+
+I would investigate differences between the local development environment and the CI environment.
+
+**Check:**
+
+- Programming language and dependency versions.
+    
+- Environment variables and credentials.
+    
+- Missing configuration files.
+    
+- Operating system differences.
+    
+- File permissions and network access.
+    
+
+I would attempt to reproduce the failure in a clean environment matching the CI runner.
+
+### **19. A pipeline fails because it cannot download a dependency. What would you check?**
+
+I would identify the failing dependency from the logs and verify whether the artifact repository is reachable and the required dependency version exists.
+
+```
+dig artifactory.example.com
+curl -I https://artifactory.example.com
+```
+
+I would also check repository URLs, credentials, firewall rules, proxy configuration, and dependency versions.
+
+### **20. A pipeline fails during the Docker image build stage. How would you troubleshoot?**
+
+I would review the Docker build logs to identify which Dockerfile instruction failed.
+
+**Check:**
+
+- Dockerfile syntax.
+    
+- Base image availability.
+    
+- Missing dependencies or files.
+    
+- Incorrect build context.
+    
+- Network connectivity.
+    
+- Disk space on the build agent.
+    
+
+```
+docker build --progress=plain -t myapp .
+df -h
+docker system df
+```
+
+### **21. The pipeline builds a Docker image successfully but cannot push it to ECR. What would you check?**
+
+I would investigate registry authentication, IAM permissions, image tagging, repository availability, and network connectivity.
+
+```
+aws sts get-caller-identity
+
+aws ecr describe-repositories
+
+aws ecr get-login-password --region us-east-1
+```
+
+I would verify that the pipeline has the required ECR permissions, is authenticated, and is pushing to the correct repository and region. The example region should match the actual registry.
+
+### **22. A Jenkins pipeline fails during the deployment stage. How would you troubleshoot?**
+
+I would review the deployment logs to identify the error, then investigate the target environment, deployment configuration, credentials, permissions, and connectivity.
+
+For Kubernetes:
+
+```
+kubectl get pods
+kubectl get deployments
+kubectl describe pod <pod-name>
+kubectl logs <pod-name>
+kubectl get events
+```
+
+Once the root cause is resolved, I would safely rerun the deployment and verify application health.
+
+### **23. The CI/CD pipeline succeeds, but the application is broken in production. What would you do?**
+
+I would treat this as a production incident, determine the customer impact, notify the appropriate team, and consider rolling back to the last stable version.
+
+I would then investigate:
+
+- Application logs and error rates.
+    
+- CPU, memory, and disk utilization.
+    
+- Production environment variables and secrets.
+    
+- Database and downstream dependencies.
+    
+- Load balancer health checks.
+    
+- Differences between staging and production.
+    
+
+A successful pipeline does not necessarily mean the application is functioning correctly.
+
+### **24. A Jenkins pipeline is stuck in the build queue. How would you troubleshoot?**
+
+I would check whether Jenkins agents are online, whether executors are available, and whether the pipeline requires a specific agent label.
+
+I would also investigate resource utilization, concurrent builds, and agent connectivity. If capacity is insufficient, I would consider adding more agents or optimizing existing workloads.
+
+### **25. ArgoCD shows an application as OutOfSync. What would you investigate?**
+
+OutOfSync means the actual Kubernetes configuration differs from the desired configuration stored in Git.
+
+I would investigate recent Git changes, manual modifications to the cluster, automatic resource changes, and synchronization settings.
+
+```
+argocd app get myapp
+argocd app diff myapp
+```
+
+After verifying the desired configuration, I would synchronize the application if appropriate.
+
+```
+argocd app sync myapp
+```
+### **13. What is GitOps, and how does ArgoCD work?**
+
+GitOps uses Git as the source of truth for the desired state of applications and infrastructure.
+
+ArgoCD continuously compares Kubernetes resources running in the cluster against the desired configuration stored in Git. If differences are detected, ArgoCD can synchronize the cluster automatically or manually.
+
+### **14. How do you roll back a failed deployment?**
+
+I would identify the last known stable application version and redeploy the previous artifact or container image.
+
+For Kubernetes, I could use:
+
+```
+kubectl rollout undo deployment/myapp
+```
+
+In a GitOps environment, I would revert the relevant Git configuration and allow ArgoCD to synchronize the previous version. I would also verify database compatibility, application health, and monitoring metrics.
+
+### **15. How do you improve CI/CD pipeline performance?**
+
+I would identify which pipeline stages are consuming the most time and optimize them using dependency caching, Docker layer caching, parallel execution, appropriate agent resources, and removal of unnecessary build steps.
+### **7. What are the different ways to trigger a pipeline?**
+
+- **Webhooks:** Automatically trigger when code is pushed.
+    
+- **Poll SCM:** Periodically check Git for changes.
+    
+- **Scheduled builds:** Execute at specified times.
+    
+- **Manual triggers:** A user manually starts the pipeline.
+    
+- **Upstream triggers:** Start after another pipeline completes.
+    
+
+### **8. What is GitHub Actions?**
+
+GitHub Actions is a CI/CD automation platform integrated into GitHub. Workflows are defined using YAML files inside `.github/workflows/`.
+
+|Component|Purpose|
+|---|---|
+|Workflow|Entire automation process|
+|Event|Triggers the workflow|
+|Job|Group of execution steps|
+|Step|Individual command or action|
+|Runner|Machine executing the job|
+
+### **9. What is an artifact, and why do we use artifact repositories?**
+
+An artifact is an output produced during a build, such as a JAR file, binary, or Docker image.
+
+Artifact repositories provide centralized storage, versioning, access control, and distribution of build artifacts.
+
+Examples include Amazon ECR, Docker Hub, JFrog Artifactory, and Nexus.
+
+### **10. How do you securely manage secrets in CI/CD?**
+
+I would use Jenkins Credentials Store, GitHub Actions Secrets, AWS Secrets Manager, or HashiCorp Vault to securely manage sensitive information.
+
+I would avoid hardcoding credentials, follow least-privilege access, prefer short-lived credentials or IAM roles, and ensure secrets are not exposed in Git or pipeline logs.
+
+### **11. How do you integrate security scanning into a CI/CD pipeline?**
+
+I would add automated security scanning before deployment using tools such as SonarQube for source code analysis and Trivy for container image vulnerabilities.
+
+If vulnerabilities exceed the organization's defined security thresholds, the pipeline should fail and prevent deployment.### **12. What is the difference between rolling, blue-green, and canary deployments?**
+
+**Rolling deployment**
+
+Gradually replace old application instances with new ones.
+
+**Blue-green deployment**
+
+Maintain two environments and switch traffic after validating the new version.
+
+**Canary deployment**
+
+Send a small percentage of traffic to the new version before gradually increasing it.
+
+90% old version
+
+10%
+
+Old version
+
+New version
+
+### **13. What is GitOps, and how does ArgoCD work?**
+
+GitOps uses Git as the source of truth for the desired state of applications and infrastructure.
+
+ArgoCD continuously compares Kubernetes resources running in the cluster against the desired configuration stored in Git. If differences are detected, ArgoCD can synchronize the cluster automatically or manually.
+
+### **14. How do you roll back a failed deployment?**
+
+I would identify the last known stable application version and redeploy the previous artifact or container image.
+
+For Kubernetes, I could use:
+
+```
+kubectl rollout undo deployment/myapp
+```
+
+In a GitOps environment, I would revert the relevant Git configuration and allow ArgoCD to synchronize the previous version. I would also verify database compatibility, application health, and monitoring metrics.
+
+### **15. How do you improve CI/CD pipeline performance?**
+
+I would identify which pipeline stages are consuming the most time and optimize them using dependency caching, Docker layer caching, parallel execution, appropriate agent resources, and removal of unnecessary build steps.
+
+
+Q: Can you explain the CICD process in your current project ? or Can you talk about any CICD process that you have implemented ?
+
+A: In the current project we use the following tools orchestrated with Jenkins to achieve CICD.
+
+- Maven, Sonar, AppScan, ArgoCD, and Kubernetes
+
+Coming to the implementation, the entire process takes place in 8 steps
+
+```
+1. Code Commit: Developers commit code changes to a Git repository hosted on GitHub.
+2. Jenkins Build: Jenkins is triggered to build the code using Maven. Maven builds the code and runs unit tests.
+3. Code Analysis: Sonar is used to perform static code analysis to identify any code quality issues, security vulnerabilities, and bugs.
+4. Security Scan: AppScan is used to perform a security scan on the application to identify any security vulnerabilities.
+5. Deploy to Dev Environment: If the build and scans pass, Jenkins deploys the code to a development environment managed by Kubernetes.
+6. Continuous Deployment: ArgoCD is used to manage continuous deployment. ArgoCD watches the Git repository and automatically deploys new changes to the development environment as soon as they are committed.
+7. Promote to Production: When the code is ready for production, it is manually promoted using ArgoCD to the production environment.
+8. Monitoring: The application is monitored for performance and availability using Kubernetes tools and other monitoring tools.
+```
+
+Q: What are the different ways to trigger jenkins pipelines ?
+
+A: This can be done in multiple ways, To briefly explain about the different options,
+
+```
+  - Poll SCM: Jenkins can periodically check the repository for changes and automatically build if changes are detected. 
+              This can be configured in the "Build Triggers" section of a job.
+              
+  - Build Triggers: Jenkins can be configured to use the Git plugin, which allows you to specify a Git repository and branch to build. 
+              The plugin can be configured to automatically build when changes are pushed to the repository.
+              
+  - Webhooks: A webhook can be created in GitHub to notify Jenkins when changes are pushed to the repository. 
+              Jenkins can then automatically build the updated code. This can be set up in the "Build Triggers" section of a job and in the GitHub repository settings.
+```
+
+Q: How to backup Jenkins ?
+
+A: Backing up Jenkins is a very easy process, there are multiple default and configured files and folders in Jenkins that you might want to backup.
+
+```
+  - Configuration: The `~/.jenkins` folder. You can use a tool like rsync to backup the entire directory to another location.
+  
+    - Plugins: Backup the plugins installed in Jenkins by copying the plugins directory located in JENKINS_HOME/plugins to another location.
+    
+    - Jobs: Backup the Jenkins jobs by copying the jobs directory located in JENKINS_HOME/jobs to another location.
+    
+    - User Content: If you have added any custom content, such as build artifacts, scripts, or job configurations, to the Jenkins environment, make sure to backup those as well.
+    
+    - Database Backup: If you are using a database to store information such as build results, you will need to backup the database separately. This typically involves using a database backup tool, such as mysqldump for MySQL, to export the data to another location.
+```
+
+One can schedule the backups to occur regularly, such as daily or weekly, to ensure that you always have a recent copy of your Jenkins environment available. You can use tools such as cron or Windows Task Scheduler to automate the backup process.
+
+Q: How do you store/secure/handle secrets in Jenkins ?
+
+A: Again, there are multiple ways to achieve this, Let me give you a brief explanation of all the posible options.
+
+```
+   - Credentials Plugin: Jenkins provides a credentials plugin that can be used to store secrets such as passwords, API keys, and certificates. The secrets are encrypted and stored securely within Jenkins, and can be easily retrieved in build scripts or used in other plugins.
+   
+   - Environment Variables: Secrets can be stored as environment variables in Jenkins and referenced in build scripts. However, this method is less secure because environment variables are visible in the build logs.
+   
+   - Hashicorp Vault: Jenkins can be integrated with Hashicorp Vault, which is a secure secrets management tool. Vault can be used to store and manage sensitive information, and Jenkins can retrieve the secrets as needed for builds.
+   
+   - Third-party Secret Management Tools: Jenkins can also be integrated with third-party secret management tools such as AWS Secrets Manager, Google Cloud Key Management Service, and Azure Key Vault.
+```
+
+Q: What is latest version of Jenkins or which version of Jenkins are you using ?
+
+A: This is a very simple question interviewers ask to understand if you are actually using Jenkins day-to-day, so always be prepared for this.
+
+Q: What is shared modules in Jenkins ?
+
+A: Shared modules in Jenkins refer to a collection of reusable code and resources that can be shared across multiple Jenkins jobs. This allows for easier maintenance, reduced duplication, and improved consistency across multiple build processes. For example, shared modules can be used in cases like:
+
+```
+        - Libraries: Custom Java libraries, shell scripts, and other resources that can be reused across multiple jobs.
+        
+        - Jenkinsfile: A shared Jenkinsfile can be used to define the build process for multiple jobs, reducing duplication and making it easier to manage the build process for multiple projects.
+        
+        - Plugins: Common plugins can be installed once as a shared module and reused across multiple jobs, reducing the overhead of managing plugins on individual jobs.
+        
+        - Global Variables: Shared global variables can be defined and used across multiple jobs, making it easier to manage common build parameters such as version numbers, artifact repositories, and environment variables.
+```
+
+Q: can you use Jenkins to build applications with multiple programming languages using different agents in different stages ?
+
+A: Yes, Jenkins can be used to build applications with multiple programming languages by using different build agents in different stages of the build process.
+
+Jenkins supports multiple build agents, which can be used to run build jobs on different platforms and with different configurations. By using different agents in different stages of the build process, you can build applications with multiple programming languages and ensure that the appropriate tools and libraries are available for each language.
+
+For example, you can use one agent for compiling Java code and another agent for building a Node.js application. The agents can be configured to use different operating systems, different versions of programming languages, and different libraries and tools.
+
+Jenkins also provides a wide range of plugins that can be used to support multiple programming languages and build tools, making it easy to integrate different parts of the build process and manage the dependencies required for each stage.
+
+Overall, Jenkins is a flexible and powerful tool that can be used to build applications with multiple programming languages and support different stages of the build process.
+
+Q: How to setup auto-scaling group for Jenkins in AWS ?
+
+A: Here is a high-level overview of how to set up an autoscaling group for Jenkins in Amazon Web Services (AWS):
+
+```
+    - Launch EC2 instances: Create an Amazon Elastic Compute Cloud (EC2) instance with the desired configuration and install Jenkins on it. This instance will be used as the base image for the autoscaling group.
+    
+    - Create Launch Configuration: Create a launch configuration in AWS Auto Scaling that specifies the EC2 instance type, the base image (created in step 1), and any additional configuration settings such as storage, security groups, and key pairs.
+    
+    - Create Autoscaling Group: Create an autoscaling group in AWS Auto Scaling and specify the launch configuration created in step 2. Also, specify the desired number of instances, the minimum number of instances, and the maximum number of instances for the autoscaling group.
+    
+    - Configure Scaling Policy: Configure a scaling policy for the autoscaling group to determine when new instances should be added or removed from the group. This can be based on the average CPU utilization of the instances or other performance metrics.
+    
+    - Load Balancer: Create a load balancer in Amazon Elastic Load Balancer (ELB) and configure it to forward traffic to the autoscaling group.
+    
+    - Connect to Jenkins: Connect to the Jenkins instance using the load balancer endpoint or the public IP address of one of the instances in the autoscaling group.
+    
+    - Monitoring: Monitor the instances in the autoscaling group using Amazon CloudWatch to ensure that they are healthy and that the autoscaling policy is functioning as expected.
+
+ By using an autoscaling group for Jenkins, you can ensure that you have the appropriate number of instances available to handle the load on your build processes, and that new instances can be added or removed automatically as needed. This helps to ensure the reliability and scalability of your Jenkins environment.
+```
+
+Q: How to add a new worker node in Jenkins ?
+
+A: Log into the Jenkins master and navigate to Manage Jenkins > Manage Nodes > New Node. Enter a name for the new node and select Permanent Agent. Configure SSH and click on Launch.
+
+Q: How to add a new plugin in Jenkins ?
+
+A: Using the CLI, `java -jar jenkins-cli.jar install-plugin <PLUGIN_NAME>`
+
+Using the UI,
+
+1. Click on the "Manage Jenkins" link in the left-side menu.
+2. Click on the "Manage Plugins" link.
+
+Q: What is JNLP and why is it used in Jenkins ?
+
+A: In Jenkins, JNLP is used to allow agents (also known as "slave nodes") to be launched and managed remotely by the Jenkins master instance. This allows Jenkins to distribute build tasks to multiple agents, providing scalability and improving performance.
+
+When a Jenkins agent is launched using JNLP, it connects to the Jenkins master and receives build tasks, which it then executes. The results of the build are then sent back to the master and displayed in the Jenkins user interface.
+
+Q: What are some of the common plugins that you use in Jenkins ?
+
+A: Be prepared for answer, you need to have atleast 3-4 on top of your head, so that interview feels you use jenkins on a day-to-day basis.
+
+
+
+
+
+
+What are Jenkins Shared Libraries and how do they work?
+
+A **Shared Library** is a Git repository (or part of one) that contains reusable Groovy code you can include in Jenkins pipelines using the `@Library` annotation.
+```
+(root)
+├── vars/
+│   └── sayHello.groovy
+├── src/
+│   └── org/example/MyClass.groovy
+├── resources/
+│   └── templates/config.xml
+└── README.md
+```
+- Avoid repeating logic in every Jenkinsfile
+- Encapsulate business logic, deployment steps, or validation code
+- Easy updates across all pipelines
+- Fewer errors and better collaboration
+
+
+
+Talk about 5 build targets that you use on a day-to-day basis in Maven.
+Here are 5 Maven build targets I commonly use in my day-to-day workflow:
+
+---
+
+### 1. `mvn clean`
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/02-popular-maven-builds-targets.md#1-mvn-clean)
+
+- **Purpose:** Deletes the `target/` directory to ensure a clean slate before a new build.
+- **When I use it:** Before any fresh build to avoid conflicts from previous build artifacts.
+
+---
+
+### 2. `mvn compile`
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/02-popular-maven-builds-targets.md#2-mvn-compile)
+
+- **Purpose:** Compiles the source code in the `src/main/java` directory.
+- **When I use it:** To verify that there are no compilation issues before moving to packaging.
+
+---
+
+### 3. `mvn test`
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/02-popular-maven-builds-targets.md#3-mvn-test)
+
+- **Purpose:** Runs unit tests using a testing framework like JUnit or TestNG.
+- **When I use it:** Regularly during development or in CI pipelines to ensure code stability.
+
+---
+
+### 4. `mvn package`
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/02-popular-maven-builds-targets.md#4-mvn-package)
+
+- **Purpose:** Packages the compiled code into a distributable format like a `.jar` or `.war`.
+- **When I use it:** When the build is stable and I need to generate an artifact.
+
+---
+
+### 5. `mvn install`
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/02-popular-maven-builds-targets.md#5-mvn-install)
+
+- **Purpose:** Installs the built artifact into the **local Maven repository** (`~/.m2/repository`) so it can be used by other local projects.
+- **When I use it:** When I’m developing shared libraries or modules that are reused by other internal projects.
+
+
+
+Which artifact repository do you use for builds?
+In our organization, we use **JFrog Artifactory** as our primary artifact repository for builds.
+- **Supports multiple package formats** (Maven, npm, Docker, PyPI, Helm, etc.)
+- **Integration with Jenkins & GitHub Actions** for publishing artifacts during CI/CD.
+- **Proxying public repositories** like Maven Central or Docker Hub to improve speed and reliability.
+- **Access control and security** via RBAC for different teams and projects.
+- **Retention policies** to clean up outdated builds automatically.
+
+---
+
+### 🔄 Typical Workflow
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/03-artifactory.md#-typical-workflow)
+
+1. Developer commits code to GitHub.
+2. Jenkins triggers a build and packages the application using Maven.
+3. The artifact is pushed to Artifactory using `mvn deploy`.
+4. Later stages (like deployment) pull the artifact from Artifactory.
+
+
+
+How do you configure Artifactory for your application in Maven?
+We configure Maven to work with Artifactory by:
+
+1. **Defining credentials** in `settings.xml`.
+2. **Referencing the Artifactory repository** in `pom.xml`.
+
+
+Build Passed Locally but Fails in CI — How Will You Troubleshoot?
+I troubleshoot this in a structured way, focusing on **environmental differences** and **repeatability**.
+
+- Start with the **exact error message** in the CI logs.
+- Identify if it’s a **compilation error**, **test failure**, **dependency issue**, or **permission problem**.
+- Use a clean Docker image or build the app on a new VM.
+- Mimic the CI build environment as closely as possible (e.g., same JDK, Node, Python version).
+Check:
+
+- OS version
+- Language/toolchain versions
+- Builds often fail in CI due to missing:
+    - Git credentials
+    - API tokens
+    - `.npmrc` or `.pypirc` config files
+- Check if the build pulls dependencies from a local cache (e.g., `~/.m2/repository`) that CI doesn’t have.
+- Add a `mvn dependency:tree` or `npm ls` check to compare.
+
+CI Pipeline Succeeds but App is Broken in Prod — What Action Will You Take?
+ treat this as a **critical incident** and approach it using a mix of **debugging**, **rollbacks**, and **preventive actions** for the future.
+#### 🔥 **Initiate Incident Response**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/06-ci-passed-but-app-broken-in-prod.md#1--initiate-incident-response)
+
+- Notify the team. Document the issue.
+- If user-facing and severe, consider triggering an **automated rollback** or **manual redeploy of the last working version**.
+
+#### 2. 🧪 **Check Prod Logs and Monitoring**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/06-ci-passed-but-app-broken-in-prod.md#2--check-prod-logs-and-monitoring)
+
+- View logs using ELK, CloudWatch, or your observability stack.
+- Check:
+    - HTTP status codes (500s, 4xx)
+    - Application logs
+    - Metrics: memory, CPU, DB errors, timeouts
+
+#### 3. 🔁 **Compare Staging and Production**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/06-ci-passed-but-app-broken-in-prod.md#3--compare-staging-and-production)
+
+- Is staging missing any:
+    - Environment variables?
+    - Backend services?
+    - Feature flags?
+- Confirm the **artifact promoted to prod** is the same tested in staging.
+
+#### 4. 🔐 **Check Secrets and External Integrations**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/06-ci-passed-but-app-broken-in-prod.md#4--check-secrets-and-external-integrations)
+
+- API keys, third-party integrations, database credentials — misconfigured or rotated tokens can break production unexpectedly.
+
+#### 5. 🧾 **Check Infrastructure Differences**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/06-ci-passed-but-app-broken-in-prod.md#5--check-infrastructure-differences)
+
+- Is production using a different:
+    - Kubernetes namespace?
+    - Load balancer config?
+    - Terraform state?
+
+
+Pipeline Slows Down Over Time (Builds taking more time) — How Will You Fix?
+When I notice that builds are getting slower over time, I take a **metrics-driven approach** to isolate the slowdown and optimize the pipeline stages.
+- Use CI tool metrics (Jenkins, GitHub Actions, GitLab) or integrate Prometheus/Grafana.
+- Identify **which stage(s)** are consuming more time — code checkout, dependency resolution, test execution, build packaging, etc.
+
+---
+
+#### 2. 📦 **Check Dependency Management**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/07-ci-slows-down.md#2--check-dependency-management)
+
+- Over time, dependency trees can grow.
+- Use tools like:
+    - `mvn dependency:analyze`
+    - `npm prune`
+- Cache dependencies (e.g., `~/.m2`, `node_modules`) between runs to avoid full re-downloads.
+
+---
+
+#### 3. 💾 **Enable Layered and Incremental Builds**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/07-ci-slows-down.md#3--enable-layered-and-incremental-builds)
+
+- Avoid cleaning entire workspace unless necessary (`mvn clean install` can be expensive).
+- Use incremental build options:
+    - Gradle: `--build-cache`
+    - Bazel: native caching
+    - Docker: use layers wisely and avoid invalidating cache
+
+---
+
+#### 4. 🧼 **Clean Up Disk and Workspace**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/07-ci-slows-down.md#4--clean-up-disk-and-workspace)
+
+- Runners may accumulate:
+    - Gigabytes of build artifacts
+    - Old Docker images and volumes
+- Use scheduled jobs or add cleanup logic:
+    
+    ```shell
+    docker system prune -af
+    ```
+    
+
+---
+
+#### 5. 🚀 **Use Parallelism and Matrix Builds**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/07-ci-slows-down.md#5--use-parallelism-and-matrix-builds)
+
+- Split long test suites or build steps using:
+    - `strategy.matrix` in GitHub Actions
+    - `parallel` stages in Jenkins pipelines
+
+---
+
+#### 6. ⚙️ **Review Runner/Agent Resource Utilization**
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/07-ci-slows-down.md#6-%EF%B8%8F-review-runneragent-resource-utilization)
+
+- Check CPU, memory, disk I/O on build agents.
+- Use autoscaling runners or move to faster instance types if needed.
+
+
+
+
+
+
+[](https://github.com/iam-veeramalla/devops-cloud-interview-guide/blob/main/05-cicd/15-jenkins-send-notification-on-build-failure.md#4--testing)
+
+Trigger a dummy failure and confirm that email notifications are received.
+
+
+1You notice that a Jenkins pipeline failed during the deployment stage. How would you troubleshoot and resolve the issue?
+
+I would start by reviewing the Jenkins console output to identify the exact stage and error message where the pipeline failed.
+
+Then I would check whether the issue is related to credentials, network connectivity, deployment configuration, or the target environment.
+
+I would verify that the required resources are available and that Jenkins has the correct permissions to deploy.
+
+After identifying the root cause, I would fix the issue, rerun the pipeline, and verify that the application was deployed successfully.
+
+### 2. After updating a Jenkins plugin, you encounter compatibility issues. How would you handle this?
+
+I would first review the Jenkins logs and plugin documentation to identify which plugin is causing the compatibility issue.
+
+I would check whether the plugin version is compatible with the current Jenkins version and other installed plugins.
+
+If the update caused the issue, I would consider rolling back to the previous working plugin version.
+
+I would also test plugin updates in a non-production Jenkins environment before applying them to production in the future.
+
+### 3. A Jenkins pipeline for a feature branch encounters a merge conflict with the main branch. How would you proceed?
+
+I would first identify the files and lines causing the merge conflict.
+
+I would communicate with the team if necessary and resolve the conflicts by integrating the latest changes from the main branch into the feature branch.
+
+After resolving the conflicts, I would run the relevant tests locally or through Jenkins to make sure the changes haven't introduced issues.
+
+Once everything passes, I would push the updated feature branch and rerun the pipeline.
+
+### 4. Your Jenkins pipeline fails during the Docker image build stage due to a dependency error. How would you address this?
+
+I would start by reviewing the Jenkins console logs and Docker build output to identify which dependency is failing.
+
+I would check the Dockerfile, dependency configuration files, package versions, and whether the required packages are available.
+
+I would also verify network connectivity and whether the package repository is accessible.
+
+After identifying the issue, I would update the dependency configuration or fix the repository connection, rebuild the Docker image, and verify that the pipeline completes successfully.
+
+### 5. Users report slow response times and intermittent failures when accessing Jenkins pipelines. How would you investigate and improve performance?
+
+I would first investigate the Jenkins controller's CPU, memory, disk usage, and network activity.
+
+I would also review Jenkins system logs and build history to identify whether certain jobs or plugins are consuming excessive resources.
+
+If the controller is overloaded, I would consider moving build execution to separate Jenkins agents so the controller can focus on coordinating jobs.
+
+I could also optimize pipelines by running independent tasks in parallel, using dependency caching, and cleaning up old build artifacts.
+
+### 6. Your organization requires periodic security vulnerability scans. How would you implement automated scanning in Jenkins?
+
+I would integrate security scanning tools directly into the CI/CD pipeline.
+
+For example, I could use Trivy to scan Docker images for known vulnerabilities and SonarQube to analyze source code for potential security issues.
+
+I would add a security scanning stage after building the application or container image but before deploying it.
+
+If critical vulnerabilities are detected, the pipeline could fail and prevent the application from being deployed until the issues are addressed.
+
+### 7. Your project involves multiple Git branches, each with its own Jenkins pipeline. How would you manage and organize these pipelines?
+
+I would use Jenkins Multibranch Pipeline functionality.
+
+It allows Jenkins to automatically discover branches in a Git repository and run the appropriate pipeline for each branch using a `Jenkinsfile`.
+
+For example, development branches could run build and testing stages, while the main branch could include additional approval and deployment stages.
+
+This reduces the need to manually create separate Jenkins jobs for every branch.
+
+### 8. Your Jenkins pipeline frequently downloads dependencies, increasing build times. How would you optimize dependency management?
+
+I would implement dependency caching so that frequently used packages don't need to be downloaded every time a pipeline runs.
+
+For example, I could use Maven's local repository, npm caching, or Docker build cache.
+
+I could also use an artifact repository such as JFrog Artifactory or Nexus to store and reuse dependencies.
+
+This would reduce network usage, improve build times, and make builds more consistent.
+
+### 9. Your pipeline needs to integrate with an external cloud provider. How would you securely manage credentials and permissions?
+
+I would use the Jenkins Credentials Store to securely store credentials instead of hardcoding them in pipeline scripts.
+
+For AWS integrations, I would preferably use IAM roles or short-lived credentials rather than long-term access keys.
+
+I would also follow the principle of least privilege, meaning Jenkins should only have the permissions required to perform its tasks.
+
+Sensitive credentials should never be printed in build logs or committed to Git.
+
+### 10. Your team wants real-time notifications for pipeline build status changes. How would you implement automated notifications?
+
+I would configure Jenkins notifications using plugins or integrations with services such as Slack or Microsoft Teams.
+
+For example, I could configure a pipeline to send a notification when a build succeeds, fails, or requires attention.
+
+I could use Jenkins pipeline post conditions to trigger notifications automatically.
+
+This helps developers and operations teams quickly identify failed builds and respond to issues.
+
+### 11. Your organization requires compliance and auditing of CI/CD activities. How would you implement these controls?
+
+I would enable Jenkins audit logging and maintain records of important pipeline activities.
+
+I would track who triggered builds, who approved deployments, what changes were deployed, and when those activities occurred.
+
+I would also use role-based access control so users only have permissions appropriate for their responsibilities.
+
+Additionally, I would store pipeline configurations in Git and retain build logs and deployment records according to the organization's retention policies.
+
+
+
+### 13. Jenkins is critical to your CI/CD workflow. How would you design a disaster recovery plan and ensure high availability?
+
+I would design a disaster recovery plan that includes regular backups of Jenkins configuration, job definitions, credentials, plugins, and other important data.
+
+I would store backups securely in external storage, such as Amazon S3.
+
+I would also document the recovery process and periodically test restoring Jenkins in a separate environment.
+
+For high availability, I would consider running Jenkins in a resilient infrastructure with reliable storage, monitoring, and a recovery strategy.
+
+I would also use distributed Jenkins agents so build execution is not dependent on a single machine.
+
+It's important to distinguish high availability from disaster recovery: agents distribute workloads, but they do not automatically make the Jenkins controller highly available.
+
